@@ -848,6 +848,33 @@ function pickTypes(S){
 }
 function eduText(s){return s>=7.9?"名校硕博":s>=7.3?"硕士":s>=6.8?"重点本科":s>=5.5?"本科":s>=4.3?"大专":"学历提升中";}
 function incomeText(s,gender){ if(gender==='M'){return s>=9.2?"年入 70w+":s>=8.3?"年入 40-70w":s>=7?"年入 20-40w":s>=5.5?"年入 10-20w":"年入 10w 内";} return s>=8.8?"年入 50w+":s>=7.8?"年入 30w+":s>=6.5?"年入 15-30w":s>=5.5?"年入 8-15w":"年入 8w 内";}
+// 职业×收入一致性：给每个职业设收入天花板，杜绝「体制内年入 70w / 工厂技师年入 70w」这类幻觉组合。
+// 返回该职业在给定城市能拿到的最高 income 档位 s（与 incomeText 同一标尺）。
+function jobIncomeCeil(job,city){
+  const j=job||""; const county=city>=3; // 县城/乡镇整体再降一档
+  // 起步/学徒/普通销售岗：即便在风口行业也还在爬坡，先压到低段（须在高薪规则之前判断）
+  if(/创业初期|技能学徒|学徒|应届|入门|初级|客服|理货|普工|家政|月嫂|售后|货运|司机|工厂|服务业|餐饮/.test(j))return county?5.0:5.6;
+  // 高薪职业：现金流天花板高，不封顶（不含「创业初期」，那类已在上面压掉）
+  if(/大厂|金融|程序员|投行|咨询|销售总监|项目经理|律所|会计所|老板|生意人|外企管理|科技公司中产|海归创业|工程项目经理/.test(j))return 9.2;
+  // 创业 / 自媒体 / 工作室：上限高但波动大，中高段而非封顶
+  if(/创业|自媒体|工作室|主理|电商运营/.test(j))return county?6.8:8.0;
+  // 医生：专业壁垒高，主任医师可到中高段，县城回落
+  if(/医生|医师|医院/.test(j))return county?7.2:8.2;
+  // 体制内 / 事业编 / 国企正式 / 教师 / 银行 / 护士等稳定岗：天花板明确，县城更低
+  if(/体制内|公务员|在编|教师|事业|国企|银行|护士|会计|人力资源|文职|社区|街道|幼师|政法|军警|消防|物业|单位/.test(j))return county?6.2:7.1;
+  // 文艺 / 设计 / 体育 / 新媒体运营 / 电商：中低收入段
+  if(/设计|艺术|文艺|摄影|音乐|插画|花艺|文案|编剧|瑜伽|体育|健身|舞蹈|运营|策展|手作|书店|自媒体|电商/.test(j))return county?5.8:6.8;
+  // 服务业 / 工厂 / 体力 / 初级岗：低收入段
+  return county?5.4:6.0;
+}
+// 从 incomeText 生成的文本反解回档位数值，便于按职业封顶
+function incomeScoreFromText(txt,gender){
+  const table=gender==='M'
+    ?[["70w+",9.2],["40-70w",8.3],["20-40w",7],["10-20w",5.5],["10w 内",4.5]]
+    :[["50w+",8.8],["30w+",7.8],["15-30w",6.5],["8-15w",5.5],["8w 内",4.5]];
+  for(const pair of table)if(txt&&txt.indexOf(pair[0])>=0)return pair[1];
+  return 4.5;
+}
 function assetText(s){return s>=7.5?"有房无贷 / 家底厚":s>=6.5?"有房（还贷中）":s>=5.5?"家里备了房（名义上）":s>=4.5?"有车，首付还在攒":s>=3.8?"无房无车，有点存款":"租房，存款有限";}
 function famText(s){
   // 门当户对：对象家庭档位跟随你的父母职业档 + 对象分数（parentJob 新 8 档索引）
@@ -1128,6 +1155,12 @@ function makeProfile(type,S,slot){
          :famScore>=7?(hasBro?"有弟弟（家底殷实，影响不大）":"有个妹妹")
          :(hasBro?"有弟弟（家产要留心）":"有个妹妹（影响不大）");
   }
+  // ===== 职业×收入一致性校准（最后一步，覆盖前面所有 income 赋值）=====
+  // 收入此前只跟对象分数走，不看职业 → 体制内/工厂技师也被顶到 70w+。
+  // 这里按职业封顶：稳定岗收入天花板低，只有高薪职业才配得上高收入档。
+  const incScore=incomeScoreFromText(income,targetG);
+  const incCeil=jobIncomeCeil(job,A.city);
+  if(incScore>incCeil) income=incomeText(incCeil,targetG);
   return {age:ageTxt,height,weight:pWeight,edu,job,income,asset,fam,famScore,famA,looks,pTxt,fit:fitVal,succ,judge:judge2,risk:tx.risk,name2:m.name,sh:m.sh,slot,type,pMarital,pSibs,unmet,pickNames:pk.map(i=>PKN[i])};
 }
 
