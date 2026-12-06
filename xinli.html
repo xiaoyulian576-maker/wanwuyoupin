@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>心理年龄测试</title>
+<title>心理年龄测试 · 情感成熟度评估</title>
 <style>
 :root{--ink:#2d2340;--muted:#7b718a;--primary:#7c5cff;--primary2:#ff7eb3;--soft:#f5f0ff;--card:rgba(255,255,255,.88);--line:#e9e0f3;--good:#2ca58d;--warn:#e58b35}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -18,47 +18,47 @@ body{min-height:100vh;color:var(--ink);background:radial-gradient(circle at 10% 
 </style>
 </head>
 <body><div class="app">
-<section class="page active" id="passwordPage"><div class="hero"><span class="pill">限定访问 · 30题完整版</span><h1>心理年龄测试</h1><p>通过30道生活情境题，测出你的心理年龄，并看看内在状态与实际年龄之间的差距。</p></div><div class="card"><div class="label">访问密码</div><input id="pwd" class="pwd" type="password" inputmode="numeric" maxlength="4" placeholder="请输入4位密码"><div id="err" class="error">密码错误，请重新输入</div><button class="btn btn-primary" onclick="verify()">验证并开始</button></div><div class="card tips"><div class="item"><div class="num">1</div><div><h4>按第一感觉作答</h4><p>不需要反复推敲，最自然的选择更接近你当下的真实状态。</p></div></div><div class="item"><div class="num">2</div><div><h4>完整完成30题</h4><p>完成后将生成心理年龄、实际年龄对比、七维画像与成长建议。</p></div></div><div class="item"><div class="num">3</div><div><h4>结果仅供自我探索</h4><p>本工具不构成心理诊断或医疗建议。</p></div></div></div></section>
+<section class="page active" id="passwordPage"><div class="hero"><span class="pill">限定访问 · 30题完整版</span><h1>心理年龄测试</h1><p>30道生活情境题，测出你的心理年龄，也看看你的情感成熟度停在哪一格。</p></div><div class="card"><div class="label">访问密码</div><input id="pwd" class="pwd" type="password" inputmode="numeric" maxlength="4" placeholder="请输入4位密码"><div id="err" class="error">密码错误，请重新输入</div><button class="btn btn-primary" onclick="verify()">验证并开始</button></div><div class="card tips"><div class="item"><div class="num">1</div><div><h4>按第一感觉作答</h4><p>不需要反复推敲，最自然的选择更接近你当下的真实状态。</p></div></div><div class="item"><div class="num">2</div><div><h4>完整完成30题</h4><p>完成后将生成心理年龄、实际年龄对比、七维画像与成长建议。</p></div></div><div class="item"><div class="num">3</div><div><h4>结果仅供自我探索</h4><p>本工具不构成心理诊断或医疗建议。</p></div></div></div></section>
 <section class="page" id="birthPage"><div class="hero"><div class="icon">✦</div><h1>先告诉我你的生日</h1><p>生日仅用于计算实际年龄，不会上传或保存。</p></div><div class="card"><div class="select-row"><div class="select-wrap"><span>年份</span><select id="year"></select></div><div class="select-wrap"><span>月份</span><select id="month"></select></div><div class="select-wrap"><span>日期</span><select id="day"></select></div></div><button class="btn btn-primary" style="margin-top:22px" onclick="startQuiz()">进入测评</button></div><div class="privacy">数据仅保存在当前浏览器页面中</div></section>
 <section class="page" id="quizPage"><div class="progress"><div id="prog"></div></div><div class="count"><span id="idx">1</span> / 30</div><div class="card" style="margin-top:18px"><div id="question" class="question"></div><div id="options"></div></div></section>
 <section class="page" id="loadingPage"><div class="loading"><div class="spinner"></div><h2>正在计算你的心理年龄</h2><p>系统正在综合30道题的作答倾向，推算心理年龄与人格画像。</p><div class="loadbar"><div id="loadFill"></div></div><div class="step done"><strong>整理作答轨迹</strong><span>已完成</span></div><div class="step active" id="s2"><strong>测算心理年龄</strong><span>处理中</span></div><div class="step" id="s3"><strong>匹配年龄原型</strong><span>等待中</span></div><div class="step" id="s4"><strong>生成行动建议</strong><span>等待中</span></div></div></section>
-<section class="page" id="resultPage"><div class="banner"><h2 id="title">扎根生长的笃定派</h2></div><div class="card"><div class="scorebox"><div class="score main"><div class="small">心理年龄</div><div class="big" id="mental">36</div><div class="unit">岁</div></div><div class="score"><div class="small">实际年龄</div><div class="big" id="real">30</div><div class="unit">岁</div></div></div><div class="diff" id="diff">你的心理年龄与实际年龄较为接近</div></div><div class="card"><h3 class="section-title">心理年龄解析</h3><p class="analysis" id="analysis"></p><div class="tags" id="tags"></div></div><div class="card"><h3 class="section-title">七维成熟画像</h3><div class="bars" id="bars"></div></div><div class="card"><h3 class="section-title">优势与提醒</h3><div class="listbox good"><h4>你正在做得很好的事</h4><ul id="good"></ul></div><div class="listbox warn"><h4>值得留意的地方</h4><ul id="warn"></ul></div></div><div class="advice"><strong>给你的行动建议</strong><br><span id="advice"></span></div><div class="actions"><button class="btn btn-lite" onclick="restart()">再测一次</button><button class="btn btn-primary" onclick="shareResult()">复制结果</button></div><div class="footer">本测评仅供娱乐与自我探索，不替代专业评估</div></section>
+<section class="page" id="resultPage"><div class="banner"><h2 id="title">测完就知道</h2></div><div class="card"><div class="scorebox"><div class="score main"><div class="small">心理年龄</div><div class="big" id="mental">36</div><div class="unit">岁</div></div><div class="score"><div class="small">实际年龄</div><div class="big" id="real">30</div><div class="unit">岁</div></div></div><div class="diff" id="diff">正在计算中…</div></div><div class="card"><h3 class="section-title">心理年龄解析</h3><p class="analysis" id="analysis"></p><div class="tags" id="tags"></div></div><div class="card"><h3 class="section-title">七维成熟画像</h3><div class="bars" id="bars"></div></div><div class="card"><h3 class="section-title">优势与提醒</h3><div class="listbox good"><h4>你正在做得很好的事</h4><ul id="good"></ul></div><div class="listbox warn"><h4>值得留意的地方</h4><ul id="warn"></ul></div></div><div class="advice"><strong>给你的行动建议</strong><br><span id="advice"></span></div><div class="actions"><button class="btn btn-lite" onclick="restart()">再测一次</button><button class="btn btn-primary" onclick="shareResult()">复制结果</button></div><div class="footer">婚恋市场价值评估所 · 本测评仅供娱乐与自我探索，不替代专业评估</div></section>
 </div>
 <script>
 const ACCESS_PASSWORD='9900';
 const questions=[
-{q:'临时收到一个完全陌生的任务时，你通常会？',d:'行动动力',o:['先拖一拖，等状态来了再说','先查资料，再谨慎开始','快速拆成小步骤并动手','边做边调整，不怕试错']},
-{q:'计划突然被打乱，你最接近哪种反应？',d:'情绪韧性',o:['整个人都会很烦躁','需要一段时间才能缓过来','会失落，但能重新安排','很快接受变化并寻找新可能']},
-{q:'面对别人不赞同你的选择时，你会？',d:'自我认知',o:['马上怀疑自己是不是错了','嘴上坚持，心里一直纠结','听取意见后自己判断','知道自己为何选择，不轻易动摇']},
-{q:'朋友连续向你倾诉负面情绪，你通常会？',d:'关系边界',o:['一直陪着，哪怕自己很累','不好意思结束，只能硬撑','会关心，也会说明自己的状态','能共情，但不会把对方情绪背回家']},
-{q:'一件重要事情失败后，你会怎样？',d:'情绪韧性',o:['反复否定自己很久','需要外界鼓励才能恢复','总结原因，慢慢调整','把它当作反馈，很快继续行动']},
-{q:'你独处一整天时，通常是什么感受？',d:'内在安定',o:['很空虚，必须找人聊天','容易胡思乱想','能安排自己的节奏','很享受独处和安静']},
-{q:'需要拒绝别人时，你更像哪一种？',d:'关系边界',o:['几乎说不出口','会找很多理由委婉拒绝','说明情况，尽量体面','清晰直接，也不因此内疚']},
-{q:'别人获得你也很想要的成绩时，你会？',d:'自我接纳',o:['很受刺激，觉得自己不行','表面祝福，心里失落很久','会羡慕，也能回到自己节奏','真心欣赏，并转化为动力']},
-{q:'面对长期目标，你通常怎么推进？',d:'行动动力',o:['靠情绪，常常中断','有计划，但执行不稳定','按阶段持续推进','会复盘并主动优化路径']},
-{q:'在人多的场合里，你最常见的状态是？',d:'社交舒展',o:['很紧张，担心表现不好','会观察很久才参与','找到合适的人慢慢交流','自然表达，不太担心评价']},
-{q:'当你明显感到疲惫时，你会？',d:'自我接纳',o:['继续硬撑，休息会有罪恶感','拖到撑不住才停下','完成必要事项后休息','及时暂停，把恢复也当成正事']},
-{q:'有人误解你时，你通常会？',d:'内在安定',o:['非常难受，必须立刻解释','反复想对方为什么这样看我','视情况解释，不会过度纠缠','知道不是所有误解都需要澄清']},
-{q:'碰到比自己强很多的人，你会？',d:'自我认知',o:['下意识缩小自己','紧张并开始比较','观察对方值得学习的部分','既欣赏对方，也看见自己的价值']},
-{q:'你对“必须让所有人喜欢自己”的看法是？',d:'关系边界',o:['非常在意别人的喜欢','会努力维持好感','希望被喜欢，但不强求','不需要靠普遍认可证明自己']},
-{q:'完成一件困难的事后，你会怎样看待自己？',d:'自我接纳',o:['觉得只是运气好','开心一下又担心下次失败','能认可自己的努力','会认真庆祝并积累自信']},
-{q:'生活进入重复期时，你会？',d:'行动动力',o:['提不起精神，什么都不想做','等外界出现变化','主动加入一点新安排','会重新设计生活节奏']},
-{q:'冲突发生时，你最常见的处理方式是？',d:'社交舒展',o:['逃避，假装没发生','压住情绪，之后疏远','把问题说开，寻找共识','既表达立场，也容纳差异']},
-{q:'想到以前做过的尴尬事，你会？',d:'自我接纳',o:['立刻脚趾抠地，反复后悔','不愿回想','觉得当时已经尽力','能笑着讲出来']},
-{q:'休息日没有任何安排时，你会？',d:'内在安定',o:['焦虑，觉得浪费时间','不停刷手机填满空白','随心做点喜欢的事','安心放空，不急着证明效率']},
-{q:'别人提出与你完全不同的观点时，你会？',d:'社交舒展',o:['立刻反驳','表面不说，心里排斥','愿意听完再判断','能好奇对方为何这样想']},
-{q:'当你犯了一个小错误时，你会？',d:'自我认知',o:['觉得自己很糟糕','反复责怪自己','承认错误并修正','区分“做错了”和“我很差”']},
-{q:'工作和生活同时很忙时，你通常会？',d:'情绪韧性',o:['完全失控，什么都顾不好','边焦虑边硬撑','分清优先级逐项处理','主动协调资源并保留恢复时间']},
-{q:'进入一个新环境时，你会？',d:'社交舒展',o:['尽量不被注意','等待别人主动接近','先观察，再自然融入','主动探索并建立连接']},
-{q:'当自己的节奏比同龄人慢时，你会？',d:'内在安定',o:['非常焦虑，不停比较','偶尔怀疑自己','提醒自己每个人路径不同','专注自己的周期，不被年龄表绑架']},
-{q:'遇到必须长期坚持但短期没反馈的事，你会？',d:'行动动力',o:['很快放弃','坚持一阵后容易动摇','靠计划和习惯维持','会主动创造反馈机制']},
-{q:'重要的人没有及时回复消息，你会？',d:'情绪韧性',o:['马上往坏处想','不停查看手机','会在意，但能做自己的事','默认对方有自己的节奏']},
-{q:'你对自己的优点了解得怎样？',d:'自我认知',o:['几乎说不出来','需要别人肯定才知道','能说出几个具体优点','清楚优势，也知道如何使用它们']},
-{q:'别人请求你帮忙，但你当天已经很累，你会？',d:'关系边界',o:['仍然答应，怕让人失望','勉强帮忙，之后很委屈','说明状态，协商其他方式','根据能力决定，不把拒绝等同冷漠']},
-{q:'当你被夸奖时，你最常见的反应是？',d:'自我接纳',o:['赶紧否认','很不好意思，想转移话题','说谢谢，但心里还有点不自在','自然接住，也愿意承认自己的付出']},
-{q:'此刻的你，更希望未来一年发生什么变化？',d:'内在安定',o:['先摆脱眼前所有麻烦','获得别人认可的成绩','建立更稳定的生活秩序','更自由地成为自己']}
+{q:'兴冲冲准备的计划被临时打乱，你第一反应是？',d:'情绪复原力',o:['当场就崩，一整天缓不过来','嘴上说没事，心里堵到晚上','有点烦，但很快想别的办法','顺势改行程，还能觉得因祸得福']},
+{q:'被当众说了一句重话，你会？',d:'情绪复原力',o:['当场眼眶就红，后面全程放空','忍住不吭声，回头反复回味','当时不舒服，事后能就事论事','听完抓重点，该改的改，转头翻篇']},
+{q:'一段关系突然冷下来，对方没给理由，你会？',d:'情绪复原力',o:['疯狂患得患失，什么都做不下去','表面正常，夜里翻来覆去','难受归难受，手上的事照做','给一次沟通机会，不行就收回心力']},
+{q:'明明很努力却搞砸一件重要的事，你会？',d:'情绪复原力',o:['觉得自己完蛋了，反复否定自己','需要别人哄很久才能缓过来','难受一阵，然后复盘哪里出问题','当交学费，止损、总结、接着上']},
+{q:'不太想去的饭局，别人已经叫上了，你会？',d:'关系边界感',o:['明明不想去，还是硬着头皮到场','去了全程后悔，回来生闷气','看情况，累了就实话实说推掉','直接婉拒，还不忘给个下次的理由']},
+{q:'朋友一而再找你倾诉同一件事，你已经很累了，你会？',d:'关系边界感',o:['一直听，哪怕自己被掏空','强撑着，回头跟别人吐槽','会听，也坦白自己今天状态有限','直接说这个话题我接不动了，不内疚']},
+{q:'亲戚打听你的工资、感情、生育计划，你会？',d:'关系边界感',o:['有问必答，答完又后悔','含糊带过，事后越想越亏','岔开话题，笑着把球踢回去','明确说这个我不聊，笑意不变']},
+{q:'别人把本该他做的事推给你，你会？',d:'关系边界感',o:['不好意思拒绝，接了','接了但心里憋屈','问清楚是不是真的忙，再决定','温和地把球踢回去，说清自己的活']},
+{q:'你对让所有人满意这件事的态度是？',d:'关系边界感',o:['我应该让所有人都满意','大部分人满意我就安心','我在意重要的人怎么看','我尽力，但不可能人人满意，也不打算']},
+{q:'做重要决定时，你主要靠什么？',d:'自我笃定',o:['别人怎么说，我就怎么摇摆','问一圈人，越问越乱','听意见，但最后自己拍板','先想清楚自己要什么，再选择性听']},
+{q:'看到同龄人晒房晒车晒对象，你会？',d:'自我笃定',o:['瞬间觉得自己落后一大截','羡慕到睡不着，开始怀疑人生','会羡慕，但知道各过各的','真心替人高兴，也不打乱自己的节奏']},
+{q:'别人说你变了，你的反应是？',d:'自我笃定',o:['立刻自我怀疑，是不是变差了','反复回想以前是不是更好','想想这话有没有道理','变没变我自己清楚，不急着辩']},
+{q:'你对自己现在的样子，总体感觉是？',d:'自我笃定',o:['说不上来，也没想过','总觉得哪里不够好','有不满意，但知道在往哪走','清楚自己的位置，也接纳这个阶段']},
+{q:'心里惦记很久的一件事（学技能/换工作/健身），你通常？',d:'行动执行力',o:['一直在想想，从没开始','兴起时搞两天，然后搁置','定了时间，靠自律硬撑着做','先做出个最小版本，边做边调']},
+{q:'面对一件重要但枯燥的任务，你会？',d:'行动执行力',o:['拖到最后一晚，通宵赶','先刷会儿手机找状态','拆成小块，一项项划掉','排进日程，每天固定推进一点']},
+{q:'定了的目标没达成，你一般会？',d:'行动执行力',o:['算了，我果然坚持不了','自责一阵，下回照旧','看看卡在哪一步，调整方法','降低起步门槛，换个能持续的方式重来']},
+{q:'遇到一个完全没做过的新领域，你会？',d:'行动执行力',o:['觉得自己不行，直接劝退自己','观望很久，等别人先试','找资料先学一点，小规模试水','边干边学，把反馈当导航']},
+{q:'长期没反馈的事（存钱、备考），你怎么撑？',d:'行动执行力',o:['很快就没动力了','靠打鸡血，时紧时松','靠习惯和计划表推进','自己给自己造反馈，把大目标拆小庆祝']},
+{q:'一个完全没有安排的周末，你会？',d:'独处自洽力',o:['慌，觉得自己在浪费生命','刷手机刷到空虚，停不下来','做点喜欢的事，挺舒服','安心放空，把它当充电']},
+{q:'手机一整天没响，你会？',d:'独处自洽力',o:['反复看，怀疑是不是被冷落','坐立不安，想找人说话','该干嘛干嘛，偶尔看一眼','挺好，正好没人打扰']},
+{q:'别人都在往前冲，你却慢半拍，你会？',d:'独处自洽力',o:['焦虑得不行，拼命比较','偶尔怀疑自己是不是不行','提醒自己节奏不一样','专注自己的周期，不被时间表绑架']},
+{q:'一个人吃饭、看电影、旅行，你能接受吗？',d:'独处自洽力',o:['完全不行，必须拉人','能，但会觉得有点可怜','偶尔可以，挺自在','很享受，一个人的时间很珍贵']},
+{q:'被真诚夸奖时，你的第一反应是？',d:'自我接纳度',o:['赶紧否认，觉得自己不配','不好意思，急着转移话题','说谢谢，但心里有点不自在','大方收下，也认下自己的付出']},
+{q:'说到自己的优点，你？',d:'自我接纳度',o:['一个都答不上来','得别人提醒才知道','能说出几个具体的','清楚优势在哪，也知道怎么用']},
+{q:'做了件蠢事，你会？',d:'自我接纳度',o:['觉得整个人都很糟糕','反复责怪自己','承认这次没做好','就事论事，不上升到人品']},
+{q:'别人拿到你也想要的东西，你会？',d:'自我接纳度',o:['很受刺激，觉得自己不行','表面祝福，心里失落很久','羡慕，但能回到自己节奏','真心欣赏，还拿来当动力']},
+{q:'进到一个全是陌生人的场合，你会？',d:'相处松弛感',o:['缩在角落，恨不得隐身','等别人来搭话，很被动','先观察，再慢慢融入','主动找人聊，很快打开']},
+{q:'和别人观点完全相反时，你会？',d:'相处松弛感',o:['当场反驳，非要分出对错','不说，但心里记上一笔','听完再判断，保留自己意见','好奇对方怎么想的，聊得下去']},
+{q:'发生争执后，你通常？',d:'相处松弛感',o:['冷处理，谁也别理谁','憋着，之后慢慢疏远','找机会把话说开','主动递台阶，也不委屈自己']},
+{q:'你在人群里最常的状态是？',d:'相处松弛感',o:['紧张，怕说错话','观察很久才敢参与','找到聊得来的就自然起来','自在表达，不太在意评价']}
 ];
-const dims=['情绪韧性','关系边界','行动动力','自我认知','内在安定','自我接纳','社交舒展'];
+const dims=['情绪复原力','关系边界感','自我笃定','行动执行力','独处自洽力','自我接纳度','相处松弛感'];
 let current=0,answers=[],realAge=0,lastResult=null;
 function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');scrollTo(0,0)}
 function verify(){const v=document.getElementById('pwd').value.trim();if(v===ACCESS_PASSWORD){document.getElementById('err').classList.remove('show');show('birthPage')}else{document.getElementById('err').classList.add('show');document.getElementById('pwd').value=''}}
@@ -69,14 +69,14 @@ function render(){const q=questions[current];document.getElementById('idx').text
 function choose(i){answers[current]=i+1;document.querySelectorAll('.option').forEach((x,n)=>x.classList.toggle('selected',n===i));setTimeout(()=>{if(current<questions.length-1){current++;render()}else loading()},250)}
 function loading(){show('loadingPage');let p=0;const fill=document.getElementById('loadFill');const timer=setInterval(()=>{p+=4;fill.style.width=p+'%';if(p===40){document.getElementById('s2').className='step done';document.getElementById('s2').querySelector('span').textContent='已完成';document.getElementById('s3').className='step active';document.getElementById('s3').querySelector('span').textContent='处理中'}if(p===72){document.getElementById('s3').className='step done';document.getElementById('s3').querySelector('span').textContent='已完成';document.getElementById('s4').className='step active';document.getElementById('s4').querySelector('span').textContent='处理中'}if(p>=100){clearInterval(timer);setTimeout(result,250)}},45)}
 function result(){const raw={};dims.forEach(d=>raw[d]=[]);questions.forEach((q,i)=>raw[q.d].push(answers[i]||2));const scores={};dims.forEach(d=>{const a=raw[d];scores[d]=Math.round(((a.reduce((s,v)=>s+v,0)/a.length)-1)/3*100)});const avg=Math.round(Object.values(scores).reduce((s,v)=>s+v,0)/dims.length);const mentalAge=Math.max(18,Math.min(60,Math.round(18+avg*0.42)));let profile;
-if(mentalAge<=25)profile={title:'蓬勃生长的新芽派',text:'你的心理年龄偏年轻，保留着鲜明的好奇心、直接感和行动冲动。你更愿意亲自体验，而不是先把一切想明白。这样的鲜活很珍贵，也需要逐步建立更稳定的情绪节奏与边界感。',tags:['#少年感','#好奇心强','#敢想敢试','#情绪直接']};
-else if(mentalAge<=33)profile={title:'向上生长的攀登派',text:'你的心理年龄处于快速成长阶段。你开始形成自己的判断标准，也在理想与现实之间寻找平衡。你有行动力，也会偶尔摇摆，但每一次选择都在帮助你建立更清晰的自我。',tags:['#持续成长','#边走边悟','#稳中带冲','#自我建立']};
-else if(mentalAge<=45)profile={title:'扎根生长的笃定派',text:'你的心理年龄呈现出成熟、稳定和有分寸的一面。面对问题时，你通常能先稳住情绪，再寻找解决办法；在人际关系中，也越来越懂得照顾别人而不丢掉自己。',tags:['#沉稳笃定','#情绪稳定','#边界清晰','#可靠担当']};
-else profile={title:'舒展从容的自在派',text:'你的心理年龄偏成熟，很多曾经让人紧绷的事情，你已经学会看开和放下。你更关注长期价值与内在安宁，不急于证明自己，也更能容纳生活的不确定。',tags:['#通透从容','#内在安定','#拿得起放得下','#自洽松弛']};
-const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);lastResult={avg,mentalAge,profile,scores};document.getElementById('title').textContent=profile.title;document.getElementById('mental').textContent=mentalAge;document.getElementById('real').textContent=Math.max(realAge,12);const ageDiff=mentalAge-Math.max(realAge,12);document.getElementById('diff').textContent=ageDiff>0?`你的内心比实际年龄成熟 ${ageDiff} 岁，做事更稳，也更有分寸。`:ageDiff<0?`你的内心比实际年龄年轻 ${Math.abs(ageDiff)} 岁，保留着难得的鲜活感。`:'你的心理年龄与实际年龄高度契合，内外节奏比较一致。';document.getElementById('analysis').textContent=profile.text;document.getElementById('tags').innerHTML=profile.tags.map(x=>`<span class="tag">${x}</span>`).join('');document.getElementById('bars').innerHTML=sorted.map(([k,v])=>`<div class="row"><div class="top"><span>${k}</span><b>${v}</b></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join('');document.getElementById('good').innerHTML=sorted.slice(0,3).map(([k])=>`<li>${goodText(k)}</li>`).join('');document.getElementById('warn').innerHTML=sorted.slice(-2).map(([k])=>`<li>${warnText(k)}</li>`).join('');document.getElementById('advice').textContent=`你最突出的维度是“${sorted[0][0]}”，可以继续把它当作你的稳定支点；相对需要照顾的是“${sorted[sorted.length-1][0]}”。接下来七天，选择一个很小、能重复的行动去支持这个维度，比一次性做出巨大改变更有效。`;show('resultPage')}
-function goodText(k){return({情绪韧性:'你能较快从波动和挫折中恢复。',关系边界:'你能关心别人，也保留自己的空间。',行动动力:'你擅长把想法转化为持续行动。',自我认知:'你对自己的需要和优势有较清晰认识。',内在安定:'你不容易被外界节奏彻底带走。',自我接纳:'你能够认可自己，而不是只盯着不足。',社交舒展:'你在人际互动中较自然、开放。'})[k]}
-function warnText(k){return({情绪韧性:'压力积累时，记得先恢复身体，再处理问题。',关系边界:'拒绝并不等于伤害关系，清晰往往更温柔。',行动动力:'把目标缩小到可以立刻开始的一步。',自我认知:'少问“别人怎么看”，多问“我真正需要什么”。',内在安定:'给生活保留固定的安静时段。',自我接纳:'练习接住赞美，也允许自己不完美。',社交舒展:'不必在每个场合都表现得合群。'})[k]}
+if(mentalAge<=25)profile={title:'心动先行派',text:'你是凭感觉走的选手：情绪来得快、去得也快，喜欢就冲、不爽就说。这份鲜活在感情里很吸引人，但三分钟热度也容易让你在同一个人身上反复重新认识。想让心动修成正果，练一件事就够——情绪上头时先给自己半小时，再决定要不要发那条消息。',tags:['#凭感觉走','#情绪鲜活','#敢爱敢冲','#直球选手']};
+else if(mentalAge<=33)profile={title:'成长进行派',text:'你已经有自己的择偶标准，也懂得在理想和现实之间留余地。你会在要不要将就、值不值得等之间反复掂量，这正是这个阶段的常态。给你一句实在话：标准可以有，但别把完美当底线——列三条必须、三条加分，剩下的交给相处。',tags:['#标准清晰','#边走边悟','#不将就','#成长中']};
+else if(mentalAge<=45)profile={title:'稳稳拿捏派',text:'你处理感情的方式很成熟：情绪先稳住，问题摊开谈，边界也守得住。跟你相处的人会觉得安心，这是长期关系里最值钱的品质。唯一提醒——稳久了容易习惯我来扛，适当示弱不是掉价，是给对方参与进来的机会。',tags:['#情绪稳定','#边界清楚','#拿捏分寸','#靠谱']};
+else profile={title:'通透松弛派',text:'你已经不太被感情的起伏牵着走：该珍惜的珍惜，该放手的放手，不拧巴也不较劲。这份松弛是阅历换来的，年轻人学不来。不过别把看开过成无所谓——该争取的人和市场，还是要出手。',tags:['#通透','#不内耗','#拿得起放得下','#自洽']};
+  const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);lastResult={avg,mentalAge,profile,scores};document.getElementById('title').textContent=profile.title;document.getElementById('mental').textContent=mentalAge;document.getElementById('real').textContent=Math.max(realAge,12);const ageDiff=mentalAge-Math.max(realAge,12);document.getElementById('diff').textContent=ageDiff>0?`你的心理比实际年龄成熟 ${ageDiff} 岁，遇事更沉得住，也更有分寸。`:ageDiff<0?`你的心理比实际年龄年轻 ${Math.abs(ageDiff)} 岁，鲜活感和好奇心都还在。`:'心理年龄和实际年龄基本同步，内外节奏挺合拍。';document.getElementById('analysis').textContent=profile.text;document.getElementById('tags').innerHTML=profile.tags.map(x=>`<span class="tag">${x}</span>`).join('');document.getElementById('bars').innerHTML=sorted.map(([k,v])=>`<div class="row"><div class="top"><span>${k}</span><b>${v}</b></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join('');document.getElementById('good').innerHTML=sorted.slice(0,3).map(([k])=>`<li>${goodText(k)}</li>`).join('');document.getElementById('warn').innerHTML=sorted.slice(-2).map(([k])=>`<li>${warnText(k)}</li>`).join('');document.getElementById('advice').textContent=`你的长板是「${sorted[0][0]}」，继续用它打底；短板是「${sorted[sorted.length-1][0]}」，这一项在亲密关系里最容易被对方放大。接下来七天，只做一件小事：${warnText(sorted[sorted.length-1][0])} 别贪多，改一个维度就够你用一阵子。`;show('resultPage')}
+function goodText(k){return({'情绪复原力':'你从情绪里回血的速度很快，不容易被一次挫折困住。','关系边界感':'你会照顾别人，也守得住自己的底线。','自我笃定':'你心里有自己的标准，不太会被外界牵着走。','行动执行力':'你想做的事能真正落地，不是空想家。','独处自洽力':'你一个人也待得住，独处对你来说是充电。','自我接纳度':'你能看见自己的好，也允许自己不完美。','相处松弛感':'你在人群里自然，关系处得不紧绷。'})[k]}
+function warnText(k){return({'情绪复原力':'情绪上头时先别做决定，缓半天再处理，回血会快很多。','关系边界感':'该拒绝时别硬扛，不好意思四个字最消耗人。','自我笃定':'做决定前先问自己要什么，再决定要不要听别人的。','行动执行力':'把目标拆到今天就能做的一步，先启动再谈坚持。','独处自洽力':'给自己留一段不被打扰的时间，别把空闲都填满。','自我接纳度':'下次被夸时，试着只说谢谢，别急着否认。','相处松弛感':'冲突后先开口的人不是输了，是更想要这段关系。'})[k]}
 function restart(){show('birthPage')}
-function shareResult(){if(!lastResult)return;const text=`我的心理年龄测试结果：${lastResult.profile.title}，心理年龄 ${lastResult.mentalAge} 岁。`;navigator.clipboard?.writeText(text).then(()=>alert('结果已复制')).catch(()=>alert(text))}
+function shareResult(){if(!lastResult)return;const text=`我的心理年龄是 ${lastResult.mentalAge} 岁（${lastResult.profile.title}）。来测测你的情感成熟度 →`;navigator.clipboard?.writeText(text).then(()=>alert('结果已复制')).catch(()=>alert(text))}
 window.onload=()=>{initDate();document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')verify()})}
 </script></body></html>
