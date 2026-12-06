@@ -266,12 +266,13 @@ const Q = [
    ["硕士","","学历护城河 +1"],
    ["名校硕博","（清北复交 / C9 / 海外名校硕博）","学历天花板，市场的损失"]]},
  {id:"job",t:"你的职业类型？",opts:[
-   ["体制内（公务员 / 事业编 / 国企）","","「大苹果」编制 buff 🔒"],
-   ["正规单位，无编制","（国企 / 医院 / 学校 / 银行合同工）","稳定但非金饭碗，市场按「半个编制」算"],
    ["互联网 / 金融 / 高薪行业","","现金流漂亮，就是卷"],
    ["普通公司职员","","就是普通：没毛病，也没亮点"],
+   ["自由职业","（自媒体 / 接单 / 独立工作室）","时间自由，收入起伏看本事"],
+   ["自己创业 / 做生意","","上不封顶下不保底，波动大"],
+   ["正规单位，无编制","（国企 / 医院 / 学校 / 银行合同工）","稳定但非金饭碗，市场按「半个编制」算"],
    ["服务业 / 普工","","门槛不高、可替代性强，收入单科按实际算"],
-   ["自由职业 / 创业","","上不封顶下不保底"],
+   ["体制内（公务员 / 事业编 / 国企）","","「大苹果」编制 buff 🔒"],
    ["还在读书","","期货选手，估值看预期 📈"],
    ["其他","","写「其他」也行，媒婆会追问一句具体做什么"]]},
  {id:"workint",t:"你的工作强度？",opts:[
@@ -544,7 +545,7 @@ function looksLabel(l){
 }
 function computeScores(){
   // 字段兜底：任何原因的跳题/缺答都给中性默认值，杜绝 undefined→NaN
-  const DEF={gender:0,age:1,height:2,weight:2,looks:3,edu:2,job:2,workint:1,income:2,asset:0,debt:0,city:1,htype:2,sibs:0,sibsd:0,parentJob:6,famA:1,family:2,marital:0,loveexp:1,personality:2,temper:0,eqstyle:1,housework:1,lovebrain:0,expect:2,picky:0,vices:0};
+  const DEF={gender:0,age:1,height:2,weight:2,looks:3,edu:2,job:0,workint:1,income:2,asset:0,debt:0,city:1,htype:2,sibs:0,sibsd:0,parentJob:6,famA:1,family:2,marital:0,loveexp:1,personality:2,temper:0,eqstyle:1,housework:1,lovebrain:0,expect:2,picky:0,vices:0};
   for(const k in DEF)if(A[k]===undefined||A[k]===null||Number.isNaN(A[k]))A[k]=DEF[k];
   if(!Array.isArray(A.pickyList))A.pickyList=[];
   const M=A.gender===0;
@@ -558,10 +559,10 @@ function computeScores(){
   const height=(M?hM:hF)[A.height]*0.6+weightV*0.4;
   const eduMap=[3.5,4.5,6,7.2,7.4,8.6];
   const edu=eduMap[A.edu];
-  const jobBonus=[0.5,0.25,0.5,0,-0.2,-0.3,0.2,0][A.job]; // 8档：体制内/正规无编/互金/普通/服务业/自由/在读/其他
+  const jobBonus=[0.5,0,-0.3,-0.3,0.25,-0.2,0.5,0.2,0][A.job]; // 9档：互金/普通/自由/创业/正规无编/服务业/体制内/在读/其他
   // 职业类型直接进总分的修正：体制内是硬通货（红娘口径 +2），正规无编算「半个编制」，
   // 互金钱多但卷，服务业/自由职业可替代性强；在读期货看预期
-  const jobTotal=[1.2,0.4,0.6,0,-0.8,-1,0.3,0][A.job];
+  const jobTotal=[0.6,0,-1,-1,0.4,-0.8,1.2,0.3,0][A.job];
   const incMap=[3.8,5,6,7,8,9,9.8];
   const income=Math.min(10,incMap[A.income]+jobBonus);
   const asset=assetMapFn(A.asset); // 「和父母同住 / 父母备房」在映射里不给个人估值，防虚增
@@ -649,7 +650,7 @@ function assetMapFn(i){return [3,4,3.5,5.5,7,8.5][i];} // 6档：无房 / 有车
 // 渐进真实估值：每答一题用「已答 + 未答默认占位」实算一次真实总分，行情随进度收敛到结果页分数
 function progressScore(){
   const backup={...A};
-  const DEF={gender:0,age:1,height:2,weight:2,looks:3,edu:2,job:2,workint:1,income:2,asset:0,debt:0,city:1,htype:2,sibs:0,sibsd:0,parentJob:6,famA:1,family:2,marital:0,loveexp:1,personality:2,temper:0,eqstyle:1,housework:1,lovebrain:0,expect:2,picky:0,vices:0};
+  const DEF={gender:0,age:1,height:2,weight:2,looks:3,edu:2,job:0,workint:1,income:2,asset:0,debt:0,city:1,htype:2,sibs:0,sibsd:0,parentJob:6,famA:1,family:2,marital:0,loveexp:1,personality:2,temper:0,eqstyle:1,housework:1,lovebrain:0,expect:2,picky:0,vices:0};
   for(const k in DEF)if(A[k]===undefined)A[k]=DEF[k];
   const S=computeScores();
   for(const k in A)if(backup[k]===undefined)delete A[k]; // 还原未答题，不污染答题状态
@@ -777,7 +778,7 @@ function pickTypes(S){
   const rnd=()=>Math.random()*1.2;
   // 婚配不对称（大超口径）：女条件普通仍有性别红利，可能配到稳定男；
   // 男没钱没房+工作飘就是市场底层，体制内女（县城最抢手的资源）不会进他的池子
-  const mUnderclass = A.gender===0 && S.econ<6.2 && A.asset<3 && A.job>=3;
+  const mUnderclass = A.gender===0 && S.econ<6.2 && A.asset<3 && ![0,4,6].includes(A.job);
   // 上限封顶：低分用户的「上限」只能是够得着的档，不许白拿颜值天花板 / 家底殷实
   // 苛刻约束（相对化）：卡条件的条数超出自身档位能撑起的部分才扣分（门当户对的不罚）
   const pickyPenalty=0; // 苛刻度相对化 2.0：资源类门槛已按自身档位生成，勾选属合理筛选，取消超档扣分（只留池子提示）
@@ -792,7 +793,7 @@ function pickTypes(S){
     // 向上冲刺：高分+高颜值才有资格，其余排除
     {t:'up',sc:(upOpen&&S.looks>=6?2.5:-99)+rnd()},
     // 体制内稳定：自身过得去才开放；男底层市场直接锁死（配不到体制内女）
-    {t:'iron',sc:((mUnderclass?-99:2.5)+(A.job===0?1:0)+(S.height>=7.5?0.5:0))+rnd()},
+    {t:'iron',sc:((mUnderclass?-99:2.5)+(A.job===6?1:0)+(S.height>=7.5?0.5:0))+rnd()},
     // 事业卷王：自己经济弱时的「经济上限」路线（钱到位人不在）
     {t:'car',sc:((S.econ<6.2?1.9:-99)+(A.income<=1?0.4:0))+rnd()},
     // 年下心动：大龄女性的现实路线之一（大超：年下是年龄窗口收窄后的真实选项）
@@ -814,13 +815,13 @@ function pickTypes(S){
   const same=[
     {t:'safe',sc:(2+(A.marital!==0?1:0))+rnd()},
     {t:'moat',sc:((A.vices===0?2:0.5))+rnd()},
-    {t:'iron',sc:((mUnderclass?-99:(A.job===0?2.5:0.8)))+rnd()},
+    {t:'iron',sc:((mUnderclass?-99:(A.job===6?2.5:0.8)))+rnd()},
     {t:'local',sc:((mUnderclass?-99:(A.city>=3?2.1:0.8)))+rnd()},
     {t:'hob',sc:1.4+rnd()},
-    {t:'dili',sc:((A.age<=2&&(A.income<=1||A.job>=4)?2.1:0.6))+rnd()},
+    {t:'dili',sc:((A.age<=2&&(A.income<=1||[2,3,5,7,8].includes(A.job))?2.1:0.6))+rnd()},
     {t:'rich',sc:((S.family>=7?1.5:0.5))+rnd()},
     // 创业奋斗：用户自己也在拼（互金/自由职业/服务业）时的同频路线
-    {t:'star',sc:((A.job>=4&&A.job<=5?1.9:0.8))+rnd()},
+    {t:'star',sc:(([2,3,5].includes(A.job)?1.9:0.8))+rnd()},
     // 体育阳光：年轻用户同频的高频人群
     {t:'spo',sc:((A.age<=3?1.5:0.9))+rnd()},
     // 文艺自由：新一线以上城市用户常见同频
@@ -1257,11 +1258,11 @@ function drawResult(){
   const needy=(A.temper===3?1:0)+(A.lovebrain===2?1:0)+(A.housework===3?1:0);
   if(needy>=2) judgeBlocks.push({ic:"🧨",tt:"情绪索取预警",rd:1,txt:"吵架上头 / 恋爱脑浓度高 / 想让人多分担。这三条占两条以上，媒婆会直说：你找的不是对象，是情绪保姆。画像里的「情绪价值型」是给你踩刹车的，不是惯着你的。"});
   // 婚配不对称（男底层市场）：体制内女不进光棍档的池子
-  if(A.gender===0&&S.econ<6.2&&A.asset<3&&A.job>=2) judgeBlocks.push({ic:"⚖️",tt:"市场不对称现实",rd:1,txt:"女性条件普通仍有性别红利兜底，男性没有。没钱没房+工作飘的组合，体制内女（县城市场最抢手的资源）不会进你的匹配池。给你的都是同档现实盘，想往上够，先把收入和房子其中一个立起来。"});
+  if(A.gender===0&&S.econ<6.2&&A.asset<3&&![4,6].includes(A.job)) judgeBlocks.push({ic:"⚖️",tt:"市场不对称现实",rd:1,txt:"女性条件普通仍有性别红利兜底，男性没有。没钱没房+工作飘的组合，体制内女（县城市场最抢手的资源）不会进你的匹配池。给你的都是同档现实盘，想往上够，先把收入和房子其中一个立起来。"});
   // 帅气公务员金句（熬夜说媒「帅气公务员无敌论」）
-  if(S.M&&A.job===0&&A.height>=3&&A.looks>=4&&(A.looks>=5||A.asset>=4)) judgeBlocks.push({ic:"🏆",tt:"熬夜式点评",rd:0,txt:"身高够、编制在、脸能打。帅气公务员在相亲市场属于硬通货，你是「被挑」的那一方，不是「挑人」。别端着，窗口期比你想象中短。"});
+  if(S.M&&A.job===6&&A.height>=3&&A.looks>=4&&(A.looks>=5||A.asset>=4)) judgeBlocks.push({ic:"🏆",tt:"熬夜式点评",rd:0,txt:"身高够、编制在、脸能打。帅气公务员在相亲市场属于硬通货，你是「被挑」的那一方，不是「挑人」。别端着，窗口期比你想象中短。"});
   // 稀有组合（正面认证）
-  if(S.M&&A.job===0&&A.height>=3&&A.asset>=3) judgeBlocks.push({ic:"💎",tt:"稀有组合认证",rd:0,txt:"体制内 + 身高 + 资产三件套。向上社交属性拉满，你属于「挑人」的那一方，别把时间耗在无效局。"});
+  if(S.M&&A.job===6&&A.height>=3&&A.asset>=3) judgeBlocks.push({ic:"💎",tt:"稀有组合认证",rd:0,txt:"体制内 + 身高 + 资产三件套。向上社交属性拉满，你属于「挑人」的那一方，别把时间耗在无效局。"});
   // 二维象限：条件 × 性格情绪 → 四型人设
   const quadCond=S.total, quadEmo=S.emotion;
   let quad,quadNote,quadPos;
