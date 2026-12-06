@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>婚恋市场价值评估所 · 择偶匹配测试</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff;
+    --gold:#d9483b; --pink:#d9483b; --blue:#3a6ff0; --text:#1c1f24;
+    --dim:#8a919c; --line:#eceef1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(180deg,#fdf7f2 0%,#f5f6f8 220px);color:var(--text);min-height:100vh;display:flex;justify-content:center;
+  }
+  #app{width:100%;max-width:480px;min-height:100vh;padding:18px 16px 40px;position:relative}
+  .center{text-align:center}
+  h1{font-size:30px;margin:0 0 12px;letter-spacing:2px;font-weight:800}
+  .home-wrap{padding-top:14vh}
+  .sub{color:var(--dim);font-size:15.5px;line-height:1.9}
+  .btn{
+    display:block;width:100%;padding:16px;border:none;border-radius:14px;
+    background:#1c1f24;color:#fff;font-size:17px;letter-spacing:4px;
+    font-weight:600;margin-top:30px;cursor:pointer;transition:transform .12s;
+    box-shadow:0 10px 26px rgba(28,31,36,.22);
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);font-weight:400;letter-spacing:1px;box-shadow:none}
+  .btn.back{margin-top:4px;padding:11px;font-size:13.5px;background:transparent;border:none;color:var(--dim);text-align:center;letter-spacing:0;box-shadow:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+  .tick{position:sticky;top:10px;z-index:5;display:flex;justify-content:space-between;align-items:center;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border:1px solid var(--line);
+    border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--dim)}
+  .tick b{color:var(--gold);font-size:16px;display:inline-block}
+  .tick b.pulse{animation:tickpulse .45s ease-out}
+  @keyframes tickpulse{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+  .bar{height:3px;border-radius:3px;background:#e8eaee;margin:12px 0 22px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#22262b;transition:width .3s}
+  .qtag{color:var(--dim);font-size:12.5px;font-weight:600;letter-spacing:1px}
+  .qtitle{font-size:21.5px;font-weight:700;margin:8px 0 22px;line-height:1.65}
+  .opt{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:15px 17px;margin-bottom:12px;cursor:pointer;transition:all .15s}
+  .opt.dense{padding:12px 15px;margin-bottom:10px}
+  .opt.dense .lab{font-size:15px}
+  .opt:active{border-color:var(--gold);background:#fdf4f2}
+  .opt.sel{border-color:var(--gold);background:#fdf4f2}
+  .opt .lab{font-size:16.5px;font-weight:600}
+  .opt .desc{font-size:13px;color:var(--dim);margin-top:5px;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);max-width:88%;
+    background:#22262b;color:#fff;
+    padding:11px 16px;border-radius:10px;font-size:13.5px;line-height:1.7;
+    white-space:normal;text-align:center;overflow-wrap:break-word;
+    opacity:0;pointer-events:none;transition:opacity .25s;z-index:99}
+  .toast.show{opacity:1}
+  .score-big{font-size:68px;font-weight:800;color:var(--text);text-align:center;line-height:1.1;letter-spacing:1px}
+  .hero-pill{display:inline-block;border:1.5px solid var(--gold);color:var(--gold);border-radius:999px;
+    padding:5px 18px;font-weight:700;font-size:13px;letter-spacing:3px;background:#fffaf0}
+  .verdict{font-size:26px;font-weight:800;margin-top:12px;letter-spacing:2px;color:var(--text)}
+  .ring-wrap{position:relative;width:158px;height:158px;margin:16px auto 2px}
+  .ring-wrap svg{transform:rotate(-90deg);display:block}
+  .ring-track{stroke:#f1eae1;fill:none}
+  .ring-val{fill:none;stroke-linecap:round}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-center .num{font-size:46px;font-weight:800;color:var(--text);line-height:1}
+  .ring-center .cap{font-size:12.5px;color:var(--dim);margin-top:5px;letter-spacing:2px}
+  .vsub{color:var(--dim);font-size:13.5px;line-height:1.85;max-width:none;margin:10px auto 0;text-align:left;padding:0 2px}
+  .mini{height:8px;border-radius:4px;background:#f0f1f4;overflow:hidden;margin:5px 0 4px}
+  .mini i{display:block;height:100%;border-radius:4px;transition:width .6s cubic-bezier(.2,.6,.2,1)}
+  .mini i.bad{background:linear-gradient(90deg,#e86a5e,#d93025)}
+  .row .v{font-weight:700}
+  .hero{background:linear-gradient(180deg,#fffaf5,#fff);border:1px solid #f3e2d3;border-radius:16px;padding:22px 18px 18px;margin-top:12px;text-align:center}
+  /* 结果分层视觉：75+ 良好款（绿金光斑闪烁），85+ 顶配款（金色盛宴+礼花） */
+  .hero.fine{background:linear-gradient(170deg,#effaf3 0%,#e6f6ec 38%,#fdfbf2 78%,#fff 100%);border:1.5px solid #bfe3c8;box-shadow:0 10px 28px rgba(47,158,110,.15);position:relative;overflow:hidden}
+  .hero.fine .hero-pill{background:#fff;border-color:#3aa76d;color:#1f8d5e;box-shadow:0 2px 8px rgba(47,158,110,.2)}
+  .hero.fine .ring-val{filter:drop-shadow(0 0 6px rgba(47,158,110,.45))}
+  .sparkle{position:absolute;opacity:0;animation:twk 2.8s ease-in-out infinite;pointer-events:none;text-shadow:0 0 6px rgba(255,255,255,.9)}
+  @keyframes twk{0%,100%{opacity:0;transform:scale(.4) rotate(0deg)}50%{opacity:.95;transform:scale(1.05) rotate(25deg)}}
+  .hero.gold{background:linear-gradient(168deg,#fff9e8 0%,#fff2cf 45%,#ffe9c9 100%);border:1.5px solid #ecd08a;box-shadow:0 12px 34px rgba(201,162,39,.22);position:relative;overflow:hidden}
+  .hero.gold .hero-pill{background:#fff;border-color:#c9a227;color:#a8862a;box-shadow:0 2px 8px rgba(201,162,39,.25)}
+  .hero.gold .verdict{color:#8a6a12}
+  .hero.gold .ring-val{filter:drop-shadow(0 0 7px rgba(201,162,39,.6))}
+  .hero.gold .num{color:#8a6a12}
+  .confetti{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:confall 3s linear infinite;pointer-events:none}
+  .confetti.circ{width:9px;height:9px;border-radius:50%}
+  @keyframes confall{0%{opacity:0;transform:translateY(0) rotate(0)}8%{opacity:.95}85%{opacity:.9}100%{opacity:0;transform:translateY(430px) rotate(560deg)}}
+  .ruler{display:flex;align-items:center;gap:10px;margin-top:16px}
+  .ruler .rl{font-size:10px;color:var(--dim);white-space:nowrap}
+  .rlbar{flex:1;height:4px;background:#eef0f3;border-radius:2px;position:relative}
+  .rlbar i{position:absolute;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--gold)}
+  .stamp{display:inline-block;border:1.5px solid var(--gold);color:var(--gold);border-radius:8px;
+    padding:5px 16px;font-weight:700;font-size:14px;letter-spacing:2px;margin-top:10px}
+  .tagline{text-align:left;color:var(--dim);font-size:14px;margin-top:10px;line-height:1.85}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f2f3f5;font-size:15px}
+  .row:last-child{border:none}
+  .row .k{color:var(--dim)}
+  .row .v{font-weight:600;text-align:right;max-width:62%}
+  .stars{color:var(--gold);letter-spacing:2px;font-size:13.5px}
+  .seg{display:flex;gap:8px;margin-top:16px}
+  .seg button{flex:1;padding:11px 2px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card);color:var(--dim);font-size:12.5px;cursor:pointer;line-height:1.5;transition:all .18s}
+  .seg button.on{background:#22262b;border-color:#22262b;color:#fff;font-weight:600}
+  .seg .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+  .pname{font-size:20px;font-weight:700;margin-top:4px}
+  .pmeta{color:var(--dim);font-size:13.5px;margin-top:5px;line-height:1.75}
+  .fit{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+  .fit .num{font-size:32px;font-weight:800;color:var(--gold)}
+  .fit .desc{font-size:13px;color:var(--dim);line-height:1.6}
+  .fld{padding:10px 2px;border-bottom:1px solid #f2f3f5}
+  .fld:last-child{border:none}
+  .fld .k{font-size:12.5px;color:var(--dim)}
+  .fld .v{font-size:15.5px;font-weight:700;margin-top:3px;line-height:1.6}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .mark{width:64px;height:64px;margin:11vh auto 0;border-radius:18px;background:#fdf1ee;display:flex;align-items:center;justify-content:center}
+  .judge{margin-top:12px;padding:14px 16px;border-radius:10px;background:#faf7f4;
+    border:1px solid #eee4dc;font-size:15px;line-height:1.9;color:#4a4440}
+  .risk{margin-top:10px;padding:13px 15px;border-radius:10px;background:#fdf2f1;
+    border:1px solid #f5d8d5;font-size:14.5px;line-height:1.85;color:#a2453d}
+  .disc{margin-top:26px;color:#b3b9c2;font-size:12px;line-height:1.75;text-align:center}
+  canvas{width:100%;display:block}
+  .looks-big{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 4px}
+  .looks-big .n{font-size:56px;font-weight:800;color:var(--gold)}
+  .looks-big .lab{font-size:14.5px;color:var(--dim);max-width:170px;line-height:1.7}
+  .sec-title{margin-top:28px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .sec-title::before{content:"";width:3px;height:16px;border-radius:2px;background:#22262b}
+  .multi-note{font-size:12.5px;color:var(--dim);margin:-10px 0 14px;line-height:1.7}
+  .sumcard{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .sumit{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 4px;text-align:center}
+  .sumit .sk{font-size:11px;color:var(--dim);letter-spacing:1px}
+  .sumit .sv{font-size:13px;font-weight:700;margin-top:4px;color:#4a5058;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sumit .sv b{color:var(--gold)}
+  .mini{position:relative}
+  .mini.subj{height:11px;border-radius:6px;margin:7px 0 5px}
+  .mini.subj i{width:0;transition:width .55s cubic-bezier(.2,.6,.2,1)}
+  .mini.subj i.bad{background:linear-gradient(90deg,#e86a5e,#d93025)}
+  .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .qcell{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafbfc;position:relative}
+  .qcell.on{border-color:var(--gold);background:#fffaf5;box-shadow:0 4px 14px rgba(217,72,59,.08)}
+  .qcell .qn{font-size:14.5px;font-weight:700;color:#4a5058}
+  .qcell.on .qn{color:var(--gold)}
+  .qcell .qs{font-size:11.5px;color:var(--dim);margin-top:3px}
+  .qcell .qyou{position:absolute;top:8px;right:10px;font-size:10px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 8px;background:#fff}
+  /* 访问码门禁 */
+  #gate{display:none;width:100%;max-width:480px;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+  .gate-card{background:#fff;border:1px solid #f0e4d8;border-radius:18px;padding:38px 30px;max-width:340px;width:100%;box-shadow:0 14px 40px rgba(180,140,80,.14)}
+  .gate-logo{font-size:40px;line-height:1}
+  .gate-title{font-size:21px;font-weight:800;margin-top:14px;letter-spacing:1px}
+  .gate-sub{font-size:13px;color:var(--dim);margin-top:8px;line-height:1.7}
+  .gate-input{margin-top:22px;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:19px;font-weight:700;text-align:center;letter-spacing:6px;outline:none;transition:border-color .2s}
+  .gate-input:focus{border-color:var(--gold)}
+  .gate-err{font-size:12.5px;color:#d93025;margin-top:10px;min-height:18px}
+  .gate-btn{margin-top:6px;width:100%;border:none;border-radius:12px;padding:14px;font-size:16.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#d9a441,#c9862a);cursor:pointer;letter-spacing:2px}
+  .gate-btn:active{transform:scale(.98)}
+  .gate-tip{font-size:11.5px;color:#b3b9c2;margin-top:16px;line-height:1.6}
+  @keyframes gateshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+  .gate-card.shake{animation:gateshake .4s}
+
+/* ===== 尊享版 · 深度解读专属样式 ===== */
+.vip-only{margin-top:6px}
+.vip-banner{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#1a1428,#2d2140);border-radius:14px;padding:16px 18px;margin:4px 0 6px;box-shadow:0 6px 20px rgba(26,20,40,.18)}
+.vip-crown{font-size:34px;filter:drop-shadow(0 2px 6px rgba(255,215,120,.5))}
+.vip-banner-t{font-size:19px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#f5d780,#d4a94a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vip-banner-s{font-size:12px;color:#c3b4dd;margin-top:3px;line-height:1.6}
+.vip-talk{margin-bottom:12px}
+.vip-talk:last-child{margin-bottom:0}
+.vip-talk-h{font-size:13.5px;font-weight:800;color:#4a4440;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.vip-talk-b{font-size:13.5px;line-height:1.85;color:#5a5450;background:#faf7f4;border:1px solid #eee4dc;border-radius:10px;padding:11px 13px}
+.vip-talk .tag{font-size:11px;font-weight:800;color:#fff;border-radius:5px;padding:2px 8px;letter-spacing:1px}
+.vip-talk .tag.g{background:#2f9e6e}.vip-talk .tag.b{background:#3a6ff0}.vip-talk .tag.r{background:#d93025}
+.cert{background:linear-gradient(160deg,#fdf8ee,#f6ecd8);border:2px solid #d9bf85;border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(160,130,60,.14);margin-top:4px}
+.cert-inner{border:1.5px solid #c9a227;border-radius:9px;padding:20px 18px 14px;text-align:center;position:relative;background:repeating-linear-gradient(45deg,rgba(201,162,39,.025) 0 8px,transparent 8px 16px)}
+.cert-top{font-size:9px;letter-spacing:2px;color:#a68b4a;font-weight:700}
+.cert-title{font-size:21px;font-weight:900;color:#6b551f;letter-spacing:3px;margin-top:8px}
+.cert-sub{font-size:9px;letter-spacing:3px;color:#b09a63;margin-top:2px}
+.cert-score{font-size:52px;font-weight:900;color:var(--cert);line-height:1.1;margin:12px 0 2px}
+.cert-score span{font-size:16px;color:#a68b4a;font-weight:600}
+.cert-tier{font-size:15px;font-weight:800;color:#6b551f;letter-spacing:1px;margin-bottom:14px}
+.cert-lines{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;text-align:left;max-width:340px;margin:0 auto}
+.cert-lines>div{display:flex;justify-content:space-between;border-bottom:1px dotted #c9b078;padding-bottom:4px;font-size:12px}
+.cert-lines span{color:#9a8452}.cert-lines b{color:#5c4a1e;font-weight:800}
+.cert-seal{position:absolute;right:16px;bottom:44px;width:56px;height:56px;border:2.5px solid #c0392b;border-radius:50%;color:#c0392b;font-size:11px;font-weight:900;line-height:1.15;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.78;letter-spacing:1px}
+.cert-foot{font-size:10.5px;color:#a68b4a;margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="gate"></div>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ============ 访问码门禁（发货码）============ */
+/* 发货码列表：买家按订单拿到其中一个码；换码批次时更新此数组并重新发布 */
+const ACCESS_CODES=["9145","8563","0740","7752","6846","3321","4265","8070","3294","8888",
+                    "3481","3718","1161","4767","6200","2900","4317","5715","1020","1920",
+                    "7732","6369","5712","7358","3037","6968","6398","9210","9368","0060"];
+const GATE_KEY="mtk_vip_access_code";
+function gateOK(code){
+  return ACCESS_CODES.includes(String(code||"").trim());
+}
+function gateUnlock(code,remember){
+  if(!gateOK(code))return false;
+  try{if(remember)localStorage.setItem(GATE_KEY,String(code).trim());}catch(e){}
+  return true;
+}
+function gatePassed(){
+  let saved=null;
+  try{saved=localStorage.getItem(GATE_KEY);}catch(e){}
+  return saved&&gateOK(saved);
+}
+function renderGate(prefill){
+  document.getElementById('app').style.display='none'; // 门禁期间隐藏测试容器，避免 flex 挤占宽度
+  const g=document.getElementById('gate');
+  g.style.display='flex';
+  g.innerHTML=`<div class="gate-card" id="gateCard">
+    <div class="gate-logo">👑</div>
+    <div class="gate-title">婚恋市场价值评估 · 尊享版</div>
+    <div class="gate-sub">输入尊享码，解锁深度解读报告</div>
+    <input class="gate-input" id="gateInput" type="tel" inputmode="numeric" maxlength="8" placeholder="尊享码" value="${prefill||''}">
+    <div class="gate-err" id="gateErr"></div>
+    <button class="gate-btn" id="gateBtn">开始测试</button>
+    <div class="gate-tip">尊享码随订单发送 · 请留意发货消息</div>
+  </div>`;
+  const input=document.getElementById('gateInput'),err=document.getElementById('gateErr'),card=document.getElementById('gateCard');
+  const tryUnlock=()=>{
+    const v=input.value.trim();
+    if(gateUnlock(v,true)){enterApp();return;}
+    err.textContent="尊享码不对，请核对发货消息里的码";
+    card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+    input.value="";input.focus();
+  };
+  document.getElementById('gateBtn').onclick=tryUnlock;
+  input.onkeydown=e=>{if(e.key==='Enter')tryUnlock();};
+  setTimeout(()=>input.focus(),150);
+}
+function enterApp(){
+  const g=document.getElementById('gate');
+  g.style.display='none';g.innerHTML='';
+  document.getElementById('app').style.display='';
+  renderStart();
+}
+/* ============ 题库（36 题）============ */
+const Q = [
+ {id:"gender",t:"你的性别是？",opts:[
+   ["男","","男士请准备被压分验资 📋"],
+   ["女","","女士请准备被连麦看脸 📷"]]},
+ {id:"age",t:"你的年龄段？",opts:[
+   ["22 岁以下","","市场新人，潜力股上市前"],
+   ["22-25 岁","","黄金窗口期，简历新鲜"],
+   ["26-28 岁","","黄金窗口尾段，认真看"],
+   ["29-32 岁","","简历进入审核期，要过硬"],
+   ["33-36 岁","","市场开始用放大镜看你 🔍"],
+   ["37 岁以上","","经验丰富，估值逻辑变了"]]},
+ {id:"height",t:"你的身高？",dyn:true,opts:{
+   M:[["160 以下","","身高单科红线区…"],
+      ["160-168","","偏矮，靠别的科目拉分"],
+      ["168-172","","普通段位，不扣分也不加分"],
+      ["173-178","","不扣分，但也换不来加分"],
+      ["179-183","","身高 buff 拉满 ✨"],
+      ["184 以上","","稀缺身高资产 📏"]],
+   F:[["155 以下","","娇小可爱，但市场另算"],
+      ["155-160","","不出错，也不出彩"],
+      ["161-165","","安全区，但媒婆也不会多问一句"],
+      ["166-170","","高挑 buff，优势区"],
+      ["170 以上","","模特框架，高分锁定 📏"]]}},
+ {id:"weight",t:"你的体重？",dyn:true,opts:{
+   M:[["110 斤以内","","偏瘦。市场会先问你身体好不好"],
+      ["110-130 斤","","偏瘦体型，匀称就加分"],
+      ["130-155 斤","","标准体型，稳"],
+      ["155-180 斤","","壮 / 微胖，观感看身高"],
+      ["180-200 斤","","胖。市场会先入为主怀疑自律"],
+      ["200 斤以上","","这条会盖过你其他所有单科 ⚖️"]],
+   F:[["85 斤以内","","偏瘦。有人喜欢，有人担心你不好生养"],
+      ["85-100 斤","","娇小挂，市场不吃亏"],
+      ["100-115 斤","","标准体型，这条不扣分"],
+      ["115-135 斤","","微胖。市场对这条确实苛刻，好在它不是一票否决"],
+      ["135-150 斤","","这条会被多看两眼，其他单科可以带一带"],
+      ["150 斤以上","","市场对这条折价最狠，但折价不等于出局"]]}},
+ {id:"looks",t:"你给自己颜值打几分？",opts:[
+   ["3 分及以下（人群后 20%）","","自评谦逊版。颜值只是单科，别的科目也能把你抬起来"],
+   ["4 分（人群后 40%）","","普通耐看挂，红娘手里这档成交量最大"],
+   ["4.5 分（人群中位偏下）","","普通，但比上一档多一点底气"],
+   ["5 分（前 30%）","","比普通强一丝"],
+   ["6 分（前 15%，常被夸好看）","","自称 6 分按 5.8 算 😏"],
+   ["7 分（前 5%，从小被表白较多）","","能让人多看一眼"],
+   ["8 分（前 1%，走路有回头率）","","标致，有回头率"],
+   ["9-10 分（素人明星脸）","","待校准，水分检测中"]]},
+ {id:"edu",t:"你的学历？",opts:[
+   ["高中及以下","","学历单科需要别的科目带"],
+   ["大专","","基础段位，还有空间"],
+   ["本科","","标配，标配的意思就是没人为它多看你一眼"],
+   ["重点本科","（211 / 985 / QS 前 100）","硬通货学历，加分 ✅"],
+   ["硕士","","学历护城河 +1"],
+   ["名校硕博","（清北复交 / C9 / 海外名校硕博）","学历天花板，市场的损失"]]},
+ {id:"job",t:"你的职业类型？",opts:[
+   ["互联网 / 金融 / 高薪行业","","现金流漂亮，就是卷"],
+   ["普通公司职员","","就是普通：没毛病，也没亮点"],
+   ["自由职业 / 创业","（自媒体 / 接单 / 开店 / 做生意）","上不封顶下不保底，自己说了算"],
+   ["正规单位，无编制","（国企 / 医院 / 学校 / 银行合同工）","稳定但非金饭碗，市场按「半个编制」算"],
+   ["服务业 / 普工","","门槛不高、可替代性强，收入单科按实际算"],
+   ["体制内（公务员 / 事业编 / 国企）","","「大苹果」编制 buff 🔒"],
+   ["还在读书","","期货选手，估值看预期 📈"],
+   ["其他","","写「其他」也行，媒婆会追问一句具体做什么"]]},
+ {id:"workint",t:"你的工作强度？",opts:[
+   ["朝九晚五，基本不加班","","时间富余，相处体验佳"],
+   ["偶尔加班","（每周 1-2 次）","正常强度"],
+   ["常态化加班","（996 / 大小周）","钱到位了，人不在"],
+   ["常年出差","（每周都跑）","异地恋预备役 🛫"]]},
+ {id:"income",t:"你的年收入（或预期）？",opts:[
+   ["8 万以下","","现金流单科先记着"],
+   ["8-15 万","","够生活，够不到媒婆重点池"],
+   ["15-25 万","","工薪中层，稳"],
+   ["25-40 万","","进入优质简历池 💪"],
+   ["40-70 万","","重点班候选人"],
+   ["70-150 万","","重点池常客"],
+   ["150 万以上","","验资局直通，自付门票 💰"]]},
+ {id:"spend",t:"你的钱通常怎么花？",opts:[
+   ["能存就存，很少乱花","","储蓄型，经济单科小幅加分 💰"],
+   ["该花花，但有规划","","稳健派，市场最认这种花钱方式"],
+   ["月光族，赚多少花多少","","流量型，经济单科略扣分"],
+   ["喜欢就买，偶尔透支","","冲动型，经济单科和护城河都会被问"]]},
+ {id:"moneyManage",t:"婚后家庭财务，你倾向怎么管？",opts:[
+   ["共同账户，透明管理","","财务透明，信任成本最低"],
+   ["一方管钱，一方监督","","分工明确，前提是双方都认这套"],
+   ["各管各的，AA 制","","边界清晰，适合两个都独立的人"],
+   ["谁赚得多谁说了算","","这条最容易埋雷——钱不等于话语权"]]},
+ {id:"asset",t:"你的资产与居住状态？",opts:[
+   ["无房无车，租房或住父母房","（名下无房）","轻资产，验资时不算你的"],
+   ["有车，名下无房","","固定资产待补"],
+   ["父母备了婚房（写父母名）","","资产在家庭池，过户到你名下才算数"],
+   ["名下有房，有贷款","","资产到手，负债也在手"],
+   ["名下有房，无贷款","","干净资产端，估值漂亮 ✨"],
+   ["多套房 / 可观存款","","「海力士」级基本面 🏰"]]},
+ {id:"debt",t:"你的负债情况？",opts:[
+   ["无负债","","资产负债表干净，加分"],
+   ["房贷 / 车贷，正常还","","正常杠杆，市场接受"],
+   ["有消费贷 / 分期等","","市场隐形考题，注意负债率 ⚠️"]]},
+ {id:"city",t:"你长期生活的城市？",opts:[
+   ["一线城市","","北京、上海、广州、深圳，核心资产区，估值高"],
+   ["新一线城市","","成都、杭州、苏州、武汉、南京、长沙、西安、青岛、宁波、无锡等"],
+   ["二线城市","","福州、厦门、昆明、温州、绍兴、石家庄、南昌等省会与强市"],
+   ["三四线城市","","地级市 / 县级市，生活节奏慢，房价友好"],
+   ["县城 / 乡镇","","生活成本低，估值另算"]]},
+ {id:"htype",t:"你的户口类型？",opts:[
+   ["本地城市户口","","一线新一线里这是硬通货，红娘圈有专门的「京房京户群」📄"],
+   ["本地农村户口","","户籍在村里，市场会结合家境一起看"],
+   ["外地城市户口","","普通盘，落户进度是加分项"],
+   ["外地农村户口","","进城打拼型，市场看你的立足进度"],
+   ["还没落户","","先立业再落户，也行"]]},
+ {id:"sibs",t:"你的家庭情况？",opts:[
+   ["独生子女 · 家庭完整","","家产 100% 不分流，红娘圈明说的硬加分项 ✨"],
+   ["独生子女 · 父母离异（跟一方）","","家产不分流照旧，家庭结构市场会问一句"],
+   ["非独生 · 家庭完整","","下一步选一下你的兄弟姐妹情况"],
+   ["非独生 · 父母离异","","下一步选兄弟姐妹；离异结构会在报告里如实披露"]]},
+ {id:"sibsd",t:"你的兄弟姐妹情况？",opts:[
+   ["有姐姐或妹妹","","姐妹多是非少，家产基本不分流"],
+   ["有哥哥","","多个人疼你，家产也多个人分，但不算减分项"],
+   ["有弟弟（年龄差 3 岁内）","","弟弟正在婚龄期，家产分流看得见——市场对这条最敏感 ⚠️"],
+   ["有弟弟（年龄差 3 岁以上）","","「扶弟」预警的经典项，家底厚可以大幅对冲"],
+   ["兄弟姐妹两个以上","","热闹是真热闹，分流也是真分流"]]},
+ {id:"parentJob",t:"你父母（原生家庭）的职业情况？",opts:[
+   ["干部 / 高知","（处级以上、教授、主任医生）","家世背书，底线非常高 🛡️"],
+   ["体制内 · 省会 / 直辖市或实权口","（省市机关、公检法、税务）","体制内的上段：平台高、圈子硬、资源实"],
+   ["体制内 · 地级市","（地市公务员 / 事业编 / 国企正式工）","稳定有保障，体制内中坚档"],
+   ["体制内 · 县城 / 乡镇","（基层公务员、乡镇站所）","铁饭碗是铁饭碗，但平台小、资源有限"],
+   ["生意做得比较大","（公司老板）","现金流强，市场会追问生意稳不稳"],
+   ["小生意 / 个体户","（开店、做买卖）","有进项，防波动能力一般"],
+   ["私企上班族 / 无编制退休","","普通基本盘，市场按工薪算"],
+   ["务农 / 务工","","原生家庭帮衬有限，这条市场会实际看"]]},
+ {id:"famA",t:"你的家庭净资产等级？",opts:[
+   ["30 万以内","","普通家庭基本盘，市场不加分"],
+   ["30-60 万","","六位数下段，够生活"],
+   ["A6 · 六位数","（60 万-100 万）","家底过 A6 线，相亲圈入场券"],
+   ["A7 · 百万级","（100 万-500 万）","七位数，媒婆重点池 🎯"],
+   ["A7.5 · 五百万级","（约 500 万）","验资局常客"],
+   ["A8 · 千万级","（1000 万-5000 万）","行走的 KPI"],
+   ["A8.5 · 五千万级","（约 5000 万）","主办方想认识你本人"],
+   ["A9 · 亿级","（1 亿+）","建议直接自建相亲局 👑"]]},
+ {id:"family",t:"家庭能给你的支持是？",opts:[
+   ["能大力支持（买房 / 创业资金）","","护城河 +1 🏦"],
+   ["能出部分（首付凑一凑）","","常规家庭配置"],
+   ["帮不上，但不用我反哺","","轻装上阵，全靠自己"],
+   ["需要我反哺家庭","","市场「风险披露」⚠️"]]},
+ {id:"marital",t:"你的婚史？",opts:[
+   ["未婚","","简历干净，初次上市 🆕"],
+   ["离异未育","","二次上市，估值有折价但市场接受"],
+   ["离异已育","","情况最复杂的一档，匹配逻辑会单独处理 ⚠️"]]},
+ {id:"marryWhy",t:"你想结婚，最主要的原因是？",opts:[
+   ["遇到对的人，水到渠成","","最健康的动机，婚姻起点就稳"],
+   ["想有个伴，不想一个人","","真实，但得先想清楚能不能自己待得住"],
+   ["家里催 / 到年龄了","","外界时钟，不是你的时钟，报告里会提醒"],
+   ["想搭伙过日子，分担风险","","务实派，把账算前面反而长久"]]},
+ {id:"loveexp",t:"你的恋爱经历？",opts:[
+   ["0-1 次","","节奏慢一点而已，遇到对的人不算晚"],
+   ["2-3 次","","标准配置，谁看了都不亏"],
+   ["4 次以上","","知道自己要什么，市场尊重这种清醒"],
+   ["次数不多，但最长一段超 2 年","","长跑能力认证 ✅"]]},
+ {id:"kids",t:"关于生孩子，你的真实想法是？",opts:[
+   ["一定要生，最好两个","","传宗接代派，和大多数人同频"],
+   ["要一个就够了","","主流答案，池子最大"],
+   ["顺其自然，不刻意","","佛系派，关键看对方态度一致不一致"],
+   ["倾向丁克，不太想生","","小众但坚定，得找同频的人，别将就"],
+   ["坚决不生","","丁克到底，这条是硬筛选，早说早省时间"]]},
+ {id:"personality",t:"聚会散场时你的状态是？",opts:[
+   ["聊嗨了，不想走","","E 人能量场 🎤"],
+   ["电量见底，想回家充会儿电","","I 人选手，电量有限 🔋"],
+   ["看场合，有时嗨有时蔫","","自适应人格，兼容好"]]},
+ {id:"temper",t:"吵架时你的第一反应？",opts:[
+   ["先冷静，然后好好沟通","","这个能力比大多数单科都值钱，婚姻市场硬通货 🥇"],
+   ["回避，尽量不吵起来","","不想吵架不是缺点，只是记得气消了把话摊开说"],
+   ["冷战，谁也别理谁","","很多人都这样，市场只是想确认你能先递出台阶"],
+   ["上头，什么狠话都说","","上头说明你投入是真投入，市场想看的是你缓下来之后 🌋"]]},
+ {id:"eqstyle",t:"对象情绪崩溃时，你的第一操作是？",dyn:true,opts:{
+   M:[["先哄，等情绪落地再聊事","","气氛恢复快，但问题可能只是被暂时盖住"],
+      ["直接上手解决问题","","效率高，但那个时刻她要的是抱抱不是方案"],
+      ["给她空间，等她自己缓","","尊重节奏，但别把「空间」用成「冷处理」"]],
+   F:[["嘴甜会捧场，氛围感在线","","供给充足，记得走心别变成营业"],
+      ["安静稳定，用行动照顾人","","不作不闹很省心，浪漫感稍微欠一点"],
+      ["情绪自给自足，各过各的","","独立省心，就是少了点联结感"]]}},
+ {id:"attach",t:"对象突然两天没回消息，你的第一反应是？",opts:[
+   ["相信对方在忙，该干嘛干嘛","","安全型依恋，关系里的稳定器 🧭"],
+   ["有点慌，反复看手机、想追问","","焦虑型，不是作，是安全感需要被反复确认"],
+   ["正好清静，各自待着挺好","","回避型，独立是真独立，亲密是真费劲"],
+   ["直接生气，觉得不被尊重","","焦虑带攻击性，这一科会被对象重点观察"]]},
+ {id:"repair",t:"吵完架，通常怎么收场？",opts:[
+   ["主动递台阶，把事说开","","冲突修复能力，婚姻市场硬通货 🥇"],
+   ["等对方先低头，谁先认谁输","","面子保住了，问题还悬着"],
+   ["冷几天，自然就过去了","","冷却可以，但记得事后把话摊开"],
+   ["翻旧账，越吵越大","","这一科是红线，报告里会重点说"]]},
+ {id:"housework",t:"家务和做饭，你的分工观是？",opts:[
+   ["我全包 / 大头我来","","家务满分，长期估值加分"],
+   ["各做一半","","现代婚姻标准答案"],
+   ["谁有空谁做","","弹性制，看沟通"],
+   ["希望对象多分担","","家务观不合是婚后吵架 Top1 🗣️"]]},
+ {id:"lovebrain",t:"恋爱中的你更接近？",opts:[
+   ["保持自我，事业生活照旧","","情绪自给型，市场省心"],
+   ["会上头，但可控","","轻微上头，正常波动"],
+   ["完全恋爱脑，爱情至上","","浓度有点高。不是缺点，但得找个接得住的人，画像会考虑 💘"]]},
+ {id:"expect",t:"你希望对象的条件比你？",opts:[
+   ["高很多","","志气记下了，待会儿看市场答不答应"],
+   ["高一档","","常规操作"],
+   ["和我相当","","务实，成交率高"],
+   ["没要求，合得来就行","","清醒型选手 👏"]]},
+ {id:"hobby",t:"周末不用上班，你最可能干嘛？",opts:[
+   ["约朋友吃饭逛街看展","","社交能量型，另一半得陪得住"],
+   ["宅家追剧打游戏看书","","安静自洽型，能同频窝着就是加分"],
+   ["户外运动 / 徒步 / 健身","","阳光运动型，生活方式同好是隐藏加分项"],
+   ["搞点创作：拍照 / 写字 / 手作","","文艺细腻型，精神世界是你的长板"],
+   ["陪家人 / 带娃 / 做家务","","顾家型，婚姻里的稳定器"]]},
+ {id:"boundary",t:"有对象后，和异性的相处边界你怎么把握？",opts:[
+   ["主动保持距离，不给误会机会","","边界清晰，护城河加厚 🔒"],
+   ["正常来往，但会让对象知道","","透明派，市场接受度高"],
+   ["看情况，关系好就行","","边界模糊，这条会被重点问 ⚠️"],
+   ["不觉得需要刻意避嫌","","红线预警：这一科会被对象直接 pass"]]},
+ {id:"picky",multi:true,t:"下面这些硬性要求，哪些是对象「必须满足」的？",list:[
+   "身高达标（男 178+ / 女 165+）","颜值顺眼（6 分以上）","本科及以上","年入 20 万以上",
+   "本地有房","工作稳定（编制 / 大厂）","未婚未育","父母能帮衬带娃"]},
+ {id:"vices",t:"最后一题，轻松点：抽烟 / 酗酒 / 赌博类习惯？",opts:[
+   ["都没有","","护城河完整，不漏水 🏰"],
+   ["有一点（偶尔抽 / 喝）","","社交常态，市场不会揪着这条不放"],
+   ["有（比较明显）","","实话实说就好，市场按实际情况看，别的单科能带一带"]]},
+];
+/* ============ 状态 ============ */
+let cur=0; const A={}; let scoreShown=50; let result=null; let histStack=[]; let pickingLocked=false;
+const app=document.getElementById('app'), toastEl=document.getElementById('toast');
+
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');
+  // 长文案按字数延长停留时间，保证手机上能读完
+  clearTimeout(toast._t);toast._t=setTimeout(()=>toastEl.classList.remove('show'),1500+Math.min(2500,msg.length*55));}
+
+/* ============ 开场页 ============ */
+function renderStart(){
+  app.innerHTML=`
+  <div class="center home-wrap">
+    <div class="mark" style="width:92px;height:92px;margin:0 auto;background:linear-gradient(135deg,#fff1ec,#ffe3ee);border-radius:28px;box-shadow:0 12px 32px rgba(217,72,59,.14);display:flex;align-items:center;justify-content:center">
+      <svg width="58" height="42" viewBox="0 0 56 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e35d4f"/><stop offset="1" stop-color="#f2a07c"/>
+          </linearGradient>
+          <linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#d9483b"/><stop offset="1" stop-color="#e98aa2"/>
+          </linearGradient>
+        </defs>
+        <circle cx="22" cy="22" r="13" stroke="url(#rg1)" stroke-width="3.2"/>
+        <circle cx="34" cy="22" r="13" stroke="url(#rg2)" stroke-width="3.2"/>
+        <path d="M28 5.5 l2.4 3.6 3.8.6-2.7 2.9.6 4-4.1-2-4.1 2 .6-4-2.7-2.9 3.8-.6z" fill="#f0b429"/>
+        <circle cx="47" cy="10" r="1.6" fill="#f2a07c"/>
+        <circle cx="9" cy="12" r="1.3" fill="#e98aa2"/>
+      </svg>
+    </div>
+    <h1 style="margin-top:24px">婚恋市场价值评估所</h1>
+    <p class="sub">5 分钟，测出你的婚恋市场行情，<br>和 3 个最适合你的人</p>
+    <button class="btn" style="margin-top:36px" onclick="startQuiz()">开始测试</button>
+    <p class="sub" style="margin-top:16px;font-size:13.5px">预计 5 分钟 · ${Q.length} 题 · 纯娱乐测试</p>
+  </div>`;
+}
+function startQuiz(){cur=0;scoreShown=50;histStack=[];pickingLocked=false;renderQ();}
+function snapshot(){histStack.push({cur,scoreShown,A:JSON.parse(JSON.stringify(A))});if(histStack.length>50)histStack.shift();}
+function goBack(){if(!histStack.length)return;const s=histStack.pop();cur=s.cur;scoreShown=s.scoreShown;
+  for(const k in A)delete A[k];Object.assign(A,s.A);renderQ();}
+
+/* ============ 答题页 ============ */
+function genderKey(){return A.gender===0?'M':'F';}
+function renderQ(){
+  const q=Q[cur], opts=q.dyn?q.opts[genderKey()]:q.opts;
+  const pct=Math.round(cur/Q.length*100);
+  if(q.multi){
+    const sel=new Set(A.pickyList||[]);
+    app.innerHTML=`
+  <div class="tick"><span>市场行情评估中</span><span>行情 <b id="tick">${scoreShown}</b></span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="qtag">Q${cur+1} / ${Q.length}</div>
+  <div class="qtitle">${q.t}</div>
+  <p class="multi-note">点选所有你必须的条目，可多选；没有硬性要求就点「确认，没有硬性要求」<br><span style="color:#c98a2b">💡 小提醒：硬性要求选得越多，能匹配的池子就越小——自己条件够得着的尽管提，抓大放小更容易碰到人 🙏</span></p>
+  ${pickNames().map((o,i)=>`
+    <div class="opt${sel.has(i)?' sel':''}" onclick="togglePicky(${i})">
+      <div class="lab">${sel.has(i)?'✓ ':'&nbsp;&nbsp;&nbsp;'}${o}</div>
+    </div>`).join('')}
+  <button class="btn" onclick="commitPicky()">确认（已选 ${sel.size} 条）</button>
+  ${cur>0?'<button class="btn back" onclick="goBack()">← 上一题（选错了可以改）</button>':''}`;
+    return;
+  }
+  app.innerHTML=`
+  <div class="tick"><span>市场行情评估中</span><span>行情 <b id="tick">${scoreShown}</b></span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="qtag">Q${cur+1} / ${Q.length}</div>
+  <div class="qtitle">${q.t}</div>
+  ${opts.map((o,i)=>`
+    <div class="opt${opts.length>=6?' dense':''}" onclick="pick(${i})">
+      <div class="lab">${o[0]}${o[1]?` <span style="font-size:13px;color:var(--dim)">${o[1]}</span>`:''}</div>
+    </div>`).join('')}
+  ${cur>0?'<button class="btn back" onclick="goBack()">← 上一题（选错了可以改）</button>':''}`;
+}
+function togglePicky(i){
+  if(!A.pickyList)A.pickyList=[];
+  const idx=A.pickyList.indexOf(i);
+  if(idx>=0)A.pickyList.splice(idx,1);else A.pickyList.push(i);
+  // 动态提醒：只数资源类门槛（身份类静默豁免，机制不对用户暴露）；语气是提示不是警告
+  const hardN=A.pickyList.filter(i=>i<=5).length;
+  if(hardN>0){
+    const allow=pickyAllow(progressScore());
+    if(hardN-allow===1)toast(`硬性要求选了 ${hardN} 条。以你目前的条件，${allow} 条最顺——自己够得着的都合理，只是池子会小一点`);
+    else if(hardN-allow>=2)toast(`硬性要求 ${hardN} 条了，比常规的多几条。不拦你——自己条件够得着就尽管提，只是每多一条池子缩一圈，抓大放小更容易碰到人 🙏`);
+  }
+  renderQ();
+}
+function commitPicky(){
+  if(pickingLocked||cur>=Q.length)return;
+  pickingLocked=true;
+  snapshot();
+  if(!Array.isArray(A.pickyList))A.pickyList=[]; // 一条没选直接确认也不崩
+  A.picky=A.pickyList.length;
+  scoreShown=progressScore();
+  const t=document.getElementById('tick'); if(t){t.textContent=scoreShown;t.classList.remove('pulse');void t.offsetWidth;t.classList.add('pulse');}
+  setTimeout(()=>{
+    cur++;
+    pickingLocked=false;
+    cur<Q.length?renderQ():renderResult();
+  },120);
+}
+function pick(i){
+  const q=Q[cur];
+  if(!q||cur>=Q.length)return; // 越界保护：q 可能不存在（末题后残留点击）
+  if(q.multi)return; // 多选题走 togglePicky / commitPicky
+  if(pickingLocked)return; // 连点锁：防止延迟期间重复提交
+  const selEl=app.querySelectorAll('.opt')[i]; if(selEl)selEl.classList.add('sel'); // 选中高亮反馈
+  const opts=q.dyn?q.opts[genderKey()]:q.opts;
+  snapshot();
+  A[q.id]=i;
+  // 渐进真实估值：随答题进度收敛，答完最后一题正好等于结果页分数
+  scoreShown=progressScore();
+  const t=document.getElementById('tick'); if(t){t.textContent=scoreShown;t.classList.remove('pulse');void t.offsetWidth;t.classList.add('pulse');}
+  // 交叉验证：答案互相打架时，弹窗当场戳穿（普通选项点评已去掉，减少废话）
+  let msg="";
+  if(q.id==='loveexp' && i===0){
+    if(A.looks>=5) msg="自称前 5% 却零恋爱经验？概率学不答应，颜值单科已强制下调";
+    else if(A.age>=3) msg="这个岁数零恋爱经验，市场的第一反应不是「纯情」，是「为什么」";
+  }
+  if(q.id==='famA' && i>=4 && A.income<=1) msg="家底上亿、自己年入不到 10 万？市场会默认你在家没话语权，估值另算";
+  if(q.id==='income' && i<=1 && A.edu>=5 && A.age>=4) msg="名校硕博读到这个岁数收入还在垫底？学历是过去式，市场想看现在";
+  if(msg) toast(msg);
+  setTimeout(()=>{
+    cur++;
+    // 婚史联动：离异用户跳过「恋爱经历」题（婚史科已包含经历信息）
+    while(cur<Q.length && Q[cur].id==='loveexp' && A.marital!==0) cur++;
+    // 户籍题条件跳题：三四线及以下城市不问户口（小地方户籍不构成溢价）
+    while(cur<Q.length && Q[cur].id==='htype' && A.city>1) cur++;
+    // 兄弟姐妹细化题条件跳题：独生子女（主档 sibs 0/1）不需要答
+    while(cur<Q.length && Q[cur].id==='sibsd' && A.sibs<2) cur++;
+    pickingLocked=false;
+    cur<Q.length?renderQ():renderResult();
+  }, msg?900:120);
+}
+
+/* ============ 评分引擎 ============ */
+const FAM_A_MAP=[3.5,4.8,6,7.5,8.3,9,9.5,10];
+function computeLooks(){
+  const selfMap=[3.5,4,4.5,5,5.8,6.5,7.5,8]; // 8档：3及以下/4/4.5/5/6/7/8/9-10
+  let base=selfMap[A.looks];
+  // 交叉验证：自称 7 分（前 5%，选项 idx>=5）却零恋爱经验 → 概率学不答应，强制下调
+  if(A.looks>=5 && A.loveexp===0) base=Math.max(3.5,base-1);
+  return Math.round(Math.max(3,Math.min(8,base))*2)/2;
+}
+function looksLabel(l){
+  if(l<4.5)return "市场基准款 · 挺普通";
+  if(l<5)return "比普通强一丝";
+  if(l<5.5)return "能让人多看一眼";
+  if(l<6)return "有点亮";
+  if(l<6.5)return "一眼能记住";
+  if(l<7)return "标致";
+  return "素人刘亦菲级别";
+}
+function computeScores(){
+  // 字段兜底：任何原因的跳题/缺答都给中性默认值，杜绝 undefined→NaN
+  const DEF={gender:0,age:1,height:2,weight:2,looks:3,edu:2,job:0,workint:1,income:2,spend:1,moneyManage:0,asset:0,debt:0,city:1,htype:2,sibs:0,sibsd:0,parentJob:6,famA:1,family:2,marital:0,marryWhy:0,loveexp:1,kids:1,personality:2,temper:0,eqstyle:1,attach:0,repair:0,housework:1,lovebrain:0,expect:2,hobby:0,boundary:1,picky:0,vices:0};
+  for(const k in DEF)if(A[k]===undefined||A[k]===null||Number.isNaN(A[k]))A[k]=DEF[k];
+  if(!Array.isArray(A.pickyList))A.pickyList=[];
+  const M=A.gender===0;
+  const looks=computeLooks();
+  const ageM=[6,7.5,8.5,8,6.5,5], ageF=[9,9,8,7,5.5,4];
+  const age=(M?ageM:ageF)[A.age];
+  // 身形单科 = 身高×0.6 + 体重×0.4（男女体型标准不同：男 130 斤偏瘦，女 130 斤偏胖）
+  const wtM=[5.5,7,8,6.5,4.5,3], wtF=[5.5,7.5,8,6.5,4.5,3.2];
+  const weightV=(M?wtM:wtF)[A.weight];
+  const hM=[3,4.5,5,6.5,7.5,8], hF=[5.5,6.5,7.5,8.5,9];
+  const height=(M?hM:hF)[A.height]*0.6+weightV*0.4;
+  const eduMap=[3.5,4.5,6,7.2,7.4,8.6];
+  const edu=eduMap[A.edu];
+  const jobBonus=[0.5,0,-0.3,0.25,-0.2,0.5,0.2,0][A.job]; // 8档：互金/普通/自由创业/正规无编/服务业/体制内/在读/其他
+  // 职业类型直接进总分的修正：体制内是硬通货（红娘口径 +2），正规无编算「半个编制」，
+  // 互金钱多但卷，服务业/自由职业可替代性强；在读期货看预期
+  const jobTotal=[0.6,0,-1,0.4,-0.8,1.2,0.3,0][A.job];
+  const incMap=[3.8,5,6,7,8,9,9.8];
+  const income=Math.min(10,incMap[A.income]+jobBonus);
+  const asset=assetMapFn(A.asset); // 「和父母同住 / 父母备房」在映射里不给个人估值，防虚增
+  const debtMod=[0.2,-0.4,-1.8][A.debt]; // 存钱题已删，财务纪律的区分度主要由负债承担
+  const spendMod=[0.3,0,-0.4,-0.8][A.spend]; // 消费观轻度修正：主流「有规划」=0，不动分布
+  const econ=Math.max(2,(income+asset)/2+debtMod+spendMod);
+  const cityMap=[8,7,6,5,4];
+  // 户籍类型：一线新一线的本地城市户口是硬通货（京房京户群口径），农村户籍明算不再暗扣
+  const cityV=cityMap[A.city]+[1.2,0.3,0.3,-0.3,0][A.htype];
+  const famA=FAM_A_MAP[A.famA];
+  // 原生家庭阶层拆档（父母体制内 ≠ 家境好）：县城乡镇科员和省直实权口是两个阶层，
+  // 拆成四档——干部/高知、省会直辖市·实权口、地市、县城乡镇；经商/个体/私企/务农保持
+  const pJob=[9,8.5,7.5,6.5,7.5,6,5.5,4.5][A.parentJob];
+  const support=[8.5,7,6,3.5][A.family];
+  // 家庭分 = 纯硬指标：父母职业档 + 资产等级 + 支持力度（养老/健康/感情题已删，信息隐含在职业档定价里）
+  let family=cityV*0.18+pJob*0.28+famA*0.30+support*0.24;
+  // 家庭情况重新定价（红娘明牌口径）：独生是硬加分；「有弟弟」是最敏感的一条——
+  // 弟弟正在婚龄期 = 家产分流看得见，市场按风险资产折价；姐妹/哥哥轻扣；
+  // 家底越厚抗分流越强，但从百万级（A7）才开始衰减，且最多衰减 90%（亿级仍有微痕）
+  // 父母离异（主档 sibs 1/3）：固定扣 1.2 不随家底衰减——亲家介意的是结构观感不是钱，
+  // 独生·离异家产不分流保留一半加分（sibsFam 0.2 + sibsTotal 0.2），净效应约 -1
+  let sibsTotal,sibsFam;
+  if(A.sibs===0){sibsTotal=1.5;sibsFam=0.4;}
+  else if(A.sibs===1){sibsTotal=0.2;sibsFam=0.2;}
+  else{
+    const d=Math.max(0,Math.min(4,A.sibsd));
+    sibsFam=[0,-0.05,-0.15,-0.2,-0.1][d];
+    sibsTotal=[-0.3,-0.3,-3.5,-2.8,-2.2][d];
+    if(sibsTotal<0){
+      const decay=Math.min(1,Math.max(0,(famA-7)/3)); // A7 百万级起衰减，A9 亿级满衰减
+      sibsTotal*=1-decay*0.9;
+      // 农村锚（不吃家底衰减）：父母务农 / 农村底层家底 + 有弟弟 = 市场最警惕的「扶弟」组合；
+      // 县城体制内 + 有弟弟介于中间（铁饭碗但平台小，弟弟婚房还是要出力）
+      if(d>=2){
+        if(A.parentJob===7||(A.parentJob===6&&A.famA<=1)) sibsTotal-=1;
+        else if(A.parentJob===3) sibsTotal-=0.5;
+      }
+    }
+  }
+  if(A.sibs===1||A.sibs===3) sibsTotal-=1.2; // 父母离异：披露不否决，但如实折价
+  family+=sibsFam;
+  const marital=[9,5.5,3.5][A.marital]; // 离异 3.5：经济/家底立起来的强二婚男能靠硬通货过 75 回正常档（婚介口径）
+  const temper=[8.5,6.5,6,4.5][A.temper];
+  const workint=[8,7,5.5,5][A.workint];
+  const housework=(M?[8,8,7,5]:[8,8,7,6.5])[A.housework];
+  // 情绪价值题是风格题（无标准答案），三档分数挤在一起；恋爱脑不进计分，只做匹配信号
+  const eqstyle=(M?[7,7,6.5]:[7.5,7,6.5])[A.eqstyle];
+  // 离异用户跳过恋爱经历题：情绪分权重相应重分配，不因「没答」吃亏
+  let emotion = A.marital!==0
+    ? temper*0.38+eqstyle*0.22+workint*0.24+housework*0.16
+    : temper*0.32+eqstyle*0.20+workint*0.22+[5.5,7.5,6.5,8][A.loveexp]*0.14+housework*0.12;
+  // 依恋类型 + 冲突修复轻度修正情绪单科：主流「安全型/主动修复」=0，不动分布
+  const attachMod=[0,-0.5,-0.6,-1][A.attach];
+  const repairMod=[0,-0.4,-0.5,-1.2][A.repair];
+  emotion=Math.max(2,Math.min(10,emotion+attachMod+repairMod));
+  const boundMod=[0.3,0,-0.8,-1.8][A.boundary]; // 异性边界轻度修正：主流「透明派」=0
+  const moat=Math.max(2,Math.min(9,[9,6.5,4][A.vices]+boundMod));
+  // 女性身高权重高于男性（大超观点：婚姻市场里女性最受影响的单科其实是身高）
+  const w = M?
+    {econ:.25,family:.10,age:.10,height:.07,looks:.12,edu:.16,emotion:.10,marital:.05,moat:.05}:
+    {looks:.20,age:.17,family:.13,edu:.10,econ:.12,height:.12,emotion:.10,marital:.03,moat:.02};
+  let total=Math.round((econ*w.econ+family*w.family+age*w.age+height*w.height+
+    looks*w.looks+edu*w.edu+emotion*w.emotion+marital*w.marital+moat*w.moat)*10);
+  total+=sibsTotal; // 兄弟姐妹修正：独生加分 / 弟妹分流减分（随家底衰减），见上
+  total+=jobTotal;  // 职业类型修正：体制内溢价 / 服务业减分，见上
+  // 青年才俊溢价（大超「50 万群」口径）：年轻 + 顶级学历 + 高收入的组合是市场硬通货，
+  // 组合稀缺性高于单项平均；家庭短板被收入与学历部分对冲，不再一票拖死。
+  // 男女同享：女性收入门槛降一档（女硕博年入 25-40w 已是红娘重点池，稀缺度不输男 40w+）
+  const prodigy = age>=7.5 && edu>=7.2 && A.income>=(M?4:3);
+  if(prodigy) total += (family<5?3:4);
+  // 组合稀缺溢价：市场定价是指数级不是线性平均——无硬伤 + 多长板的组合极度稀缺
+  // 长板七科：颜值（6.5 线）/ 年龄 / 身形 / 学历 / 经济 / 家境 / 性格情绪
+  const board=[looks>=6.5,age>=7,height>=7,edu>=7,econ>=7,family>=7,emotion>=7];
+  const holes=[looks,age,height,edu,econ,family,emotion].filter(v=>v<5).length;
+  const nLong=board.filter(Boolean).length;
+  const combo = holes===0&&nLong>=7 ? 6 : holes===0&&nLong===6 ? 4 : holes===0&&nLong===5 ? 2 : 0;
+  if(combo) total += combo;
+  // 简历溢价：年轻 + 硕博 + 高收入 + 有房 + 无重度硬伤，是红娘「重点池」级别的简历——
+  // 就算颜值自评中庸（4.5 大众脸不算硬伤，<4.2 才是），这份简历本身的市场定价就高一档
+  const graveHoles=[looks,age,height,edu,econ,family,emotion].filter(v=>v<4.2).length;
+  const resume = graveHoles===0 && age>=6.5 && edu>=7 && econ>=6.8 && asset>=6.8;
+  if(resume) total += (family>=6.5?4:3);
+  // 大龄男经济对冲（婚介再婚市场口径：「大龄男上限=经济兜底」，红娘抢着推年入三十万+的男客户）：
+  // 33 岁以上男性用真金白银对冲年龄折旧——年入 40w+ 加 2 分，70w+ 加 3 分
+  if(M&&A.age>=4&&A.income>=4) total += A.income>=5?3:2;
+  // 公域定价基准校准：对照博主体系的中位数口径（普通人基准应在 65-72 区间），整体上浮
+  total=Math.min(97,total+4);
+  return {looks,age,height,edu,income,asset,family,marital,emotion,moat,econ,total,M,w,prodigy};
+}
+function assetMapFn(i){return [3,4,3.5,5.5,7,8.5][i];} // 6档：无房 / 有车无房 / 父母房(不计个人) / 有房有贷 / 有房无贷 / 多套
+// 渐进真实估值：每答一题用「已答 + 未答默认占位」实算一次真实总分，行情随进度收敛到结果页分数
+
+/* ============ 交叉诊断引擎（全局）：不复述选项，只输出「组合起来才看得见」的结论 ============ */
+function buildCrossDiag(AA,isLife){
+  const PK=new Set(AA.pickyList||[]);
+  const D=[];
+  if(isLife){
+    if(AA.kids<=1&&AA.age>=4) D.push({lv:1,t:'生育时钟比你的计划走得快',d:'想生两个，但年龄已经过了最佳窗口。婚介口径很直白：这个年纪还坚持两个，介绍人会先把池子砍一半。要么调整数量预期，要么把相亲节奏提上来——别让计划停在纸面上。'});
+    if(AA.kids>=3&&PK.has(7)) D.push({lv:2,t:'自相矛盾：你倾向不生，却要求对方父母带娃',d:'硬性要求里勾了「父母能帮衬带娃」，但你自己是丁克/倾向不生。这条要求筛掉一大批人，换来的却是用不上的资源。删掉它，你的池子立刻大一圈。'});
+    if(AA.kids<=1&&AA.spend>=2) D.push({lv:1,t:'要孩子，但账上没给孩子留位置',d:'生育意愿强烈，消费却是月光/透支型。养孩子在城市里是长期刚性支出，这不是观点之争，是现金流问题。先把消费调成「有规划」，比多找十万块年收入更能改善你的处境。'});
+    if(AA.spend>=2&&AA.income<=1) D.push({lv:1,t:'赚钱和花钱两头漏',d:'年收入在底部区间，消费又是月光/透支，经济单科被两头压低。这不是运气不好，是账本没管住——也是这几题里你最该动手改的一条。'});
+    if(AA.hobby===0&&AA.personality===1) D.push({lv:0,t:'选择性社交，不是人设矛盾',d:'周末想约人，散场又想回家充电——这不是拧巴，是「挑人的社交」。你需要的是三五个能深聊的人，不是热闹场。找对象同理：别找天天组局的，你会被耗干。'});
+    if(AA.boundary>=2&&AA.lovebrain===2) D.push({lv:2,t:'边界松 + 恋爱脑，是关系里最贵的一组',d:'你对异性边界模糊，又在恋爱里完全上头。两个叠在一起，等于把方向盘交出去——对象一旦介意，你会既委屈又解释不清。'});
+    if(AA.boundary>=2&&AA.expect===0) D.push({lv:1,t:'宽于律己，严于律人',d:'你自己边界偏松，却要求对象条件高很多。市场是双向照镜子的：你在看对方条件，对方也在看你这一栏。'});
+    if(!D.length) D.push({lv:-1,t:'生活方式这一组，配得很自洽',d:'生育、消费、周末节奏、异性边界之间没有互相打架的地方。这种自洽不写在简历上，但相处起来最省事——你已经避开了大多数隐性雷区。'});
+  }else{
+    if(AA.attach>=1&&AA.repair>=2) D.push({lv:2,t:'依恋不安 + 冲突不修复，是婚姻里最耗能的组合',d:'你需要反复确认，吵完又没人递台阶，结果是同一件事反复吵、越吵越冷。这不是性格问题，是相处模式问题——而且能用一句话练出来：吵完先开口的人不是输了，是在给关系续费。'});
+    if(AA.attach===1&&AA.lovebrain===2) D.push({lv:2,t:'焦虑 + 恋爱脑，情绪需求会超载',d:'对象没回消息你会慌，恋爱又完全上头。这两条叠在一起，情绪供给几乎全押在对方身上——接得住是深情，接不住就是压垮。'});
+    if(AA.attach===2&&AA.repair>=2) D.push({lv:1,t:'双重撤退：你回避，对方也在等',d:'你需要空间，吵完又习惯冷处理。两个人都在等对方先开口，关系就在沉默里慢慢凉掉。你不需要变黏人，只需补一句「我现在需要缓一缓，不是不要你」。'});
+    if(AA.repair===3&&AA.temper===3) D.push({lv:2,t:'上头 + 翻旧账，是核弹级组合',d:'吵架时什么狠话都说，吵完还翻旧账——每次冲突都在清算历史。对象不会觉得你真性情，只会觉得「以后不能再吵了，一吵就是全套」。'});
+    if(AA.marryWhy===2&&AA.expect===0) D.push({lv:1,t:'被催着进场，眼睛却只往上看',d:'结婚动机是「家里催 / 到年龄」，择偶预期却要求对方高很多。这两条凑一起最容易高不成低不就——外界时钟催你快点，标准又不肯降。先把「为什么结」想清楚，预期自然会落回现实。'});
+    if(AA.moneyManage===3&&AA.spend>=2) D.push({lv:1,t:'财务观双标：规则对别人，不对自己',d:'你认同「谁赚得多谁说了算」，但自己消费偏松。真按这条规则，你在关系里的话语权会打折。规则可以立，但得先对自己成立。'});
+    if(AA.attach===0&&AA.repair<=1) D.push({lv:-1,t:'依恋和修复都在线，这是顶配组合',d:'你不制造不安，吵完也愿意先开口。条件决定谁进场，这个组合决定谁留下来——它是关系里最稀缺的护城河。'});
+    if(!D.length) D.push({lv:-1,t:'关系能力这一组，底子很稳',d:'你的依恋、冲突处理、结婚动机和财务观没有互相拖后腿。这种稳定不直接加分，但能让你的好条件真正兑现成好日子。'});
+  }
+  D.sort((a,b)=>b.lv-a.lv);
+  return D.slice(0,5);
+}
+
+function progressScore(){
+  const backup={...A};
+  const DEF={gender:0,age:1,height:2,weight:2,looks:3,edu:2,job:0,workint:1,income:2,spend:1,moneyManage:0,asset:0,debt:0,city:1,htype:2,sibs:0,sibsd:0,parentJob:6,famA:1,family:2,marital:0,marryWhy:0,loveexp:1,kids:1,personality:2,temper:0,eqstyle:1,attach:0,repair:0,housework:1,lovebrain:0,expect:2,hobby:0,boundary:1,picky:0,vices:0};
+  for(const k in DEF)if(A[k]===undefined)A[k]=DEF[k];
+  const S=computeScores();
+  for(const k in A)if(backup[k]===undefined)delete A[k]; // 还原未答题，不污染答题状态
+  return S.total;
+}
+function tierOf(t,S,A){
+  // 二婚市场重新定价（婚介所内部分级口径：二婚客户单独一张定价表，不与头婚同池排名）：
+  // 离异者总分虽到 B 档区间（60-74），但婚史+经济没立起来时，市场按二婚池落 C 档专属判词；
+  // 75+ 的离异者靠经济/家底硬通货回正常档（现实中「年入三十万带娃男」依然抢手）
+  if(S&&A&&A.marital!==0&&t>=60&&t<75){
+    return["C","二婚重新定价","直说：这个分数放头婚市场够到 B 档，但二婚市场是单独一张定价表——婚史在身"+(A.marital===2?"、娃在身边":"")+"，经济又没立起来，红娘会把你的资料放进「务实成交」那一栏（婚介所内部口径更狠：这类客户 60 分以下直接不录入系统）。好消息是二婚市场认「确定性」不认包装：收入或房子立起来一个，你的排位立刻回升。"];
+  }
+  if(t>=90)return["S+","柜台级稀缺标的","媒婆口中的「镇店级」简历：单科挑不出毛病，长板还成堆。这个档位在市场里不愁匹配，愁的是你挑哪个。接下来的问题不是你能不能结，是你想跟谁结。"];
+  if(t>=80)return["S","六边形战士 / 稀缺标的","你就是媒婆口中的「基本面拉满」：单科没有致命短板，综合分能进重点班。接下来唯一的问题是你想不想结。"];
+  if(t>=70)return["A","绩优股","简历放在相亲市场属于被主动搭话的那一档。注意别在「向上社交」里耗太久，你的分够了。"];
+  if(t>=60)return["B","稳健蓝筹","说好听叫中游稳健，说直白点：硬伤没有，亮点也没有。你在市场上最常听到的三句话是「再看看」「有消息通知你」「人挺好的，但是」。"];
+  if(t>=50)return["C","市场基准款","大多数人的真实位置。说句实话：你没有能拿出来当招牌的单科，在市场上主要靠「务实」两个字成交。挑人阶段别端着，主动权不多。"];
+  return["D","潜力待掘","说难听点：媒婆看完这份简历，会先沉默三秒，再安慰你「缘分没到」。硬伤（身高 / 年龄）改不了就认，能改的单科（经济 / 学历 / 情绪）再不动手，市场连期货价都懒得给你报。"];
+}
+
+/* ============ 画像生成（8 类动态池）============ */
+const JOBS_M=["互联网大厂","金融从业","体制内公务员","国企正式工","医生","程序员","创业中"];
+const JOBS_F=["在编教师","体制内公务员","护士","会计","银行职员","设计师","人力资源"];
+const PT_META={
+ safe:{name:"稳健同频型",sh:"稳健同频",dt:2,  lk:[4.5,5.5],fit:[84,92]},
+ up:  {name:"向上冲刺型",sh:"向上冲刺",dt:13, lk:[6,7],    fit:[66,76]},
+ soul:{name:"互补心动型",sh:"互补心动",dt:0,  lk:[5,6],    fit:[78,88]},
+ moat:{name:"护城河老实人型",sh:"老实人型",dt:-3,lk:[4.5,5],fit:[82,90]},
+ look:{name:"颜值天花板型",sh:"颜值天花板",dt:5,lk:[6.5,7.5],fit:[74,84]},
+ rich:{name:"家底殷实型",sh:"家底殷实",dt:6,  lk:[4.5,5.5],fit:[76,86]},
+ iron:{name:"体制内稳定型",sh:"体制内稳定",dt:3,lk:[4.5,5.5],fit:[80,88]},
+ eq:  {name:"情绪价值型",sh:"情绪价值",dt:-2, lk:[4.5,5.5],fit:[80,89]},
+ dili:{name:"上升期潜力型",sh:"潜力股",dt:4,  lk:[4.5,5.5],fit:[70,80]},
+ local:{name:"本地安居型",sh:"本地安居",dt:2, lk:[4.5,5.5],fit:[78,87]},
+ care:{name:"暖心照顾型",sh:"暖心照顾",dt:-2,lk:[4,5],    fit:[80,89]},
+ car: {name:"事业卷王型",sh:"事业卷王",dt:5,  lk:[4.5,5.5],fit:[66,76]},
+ hob: {name:"兴趣同好型",sh:"兴趣同好",dt:0,  lk:[4.5,6],  fit:[78,88]},
+ jun: {name:"年下心动型",sh:"年下心动",dt:3,  lk:[5,6.5],  fit:[68,78]},
+ star:{name:"创业奋斗型",sh:"创业奋斗",dt:2,  lk:[4.5,5.5],fit:[72,82]},
+ uni: {name:"军警消防型",sh:"军警消防",dt:1,  lk:[4.5,5.5],fit:[78,86]},
+ ret: {name:"海归精致型",sh:"海归精致",dt:5,  lk:[5.5,6.5],fit:[72,82]},
+ art: {name:"文艺自由型",sh:"文艺自由",dt:-1, lk:[5,6],    fit:[76,85]},
+ spo: {name:"体育阳光型",sh:"体育阳光",dt:0,  lk:[5.5,6.5],fit:[76,85]},
+};
+const PT_TXT={
+ safe:{succ:"匹配成功率：<b style='color:#1f9d55'>高</b>，见面三次内能确定关系的那种",
+   judgeM:"门当户对的男性标准答案：工作稳、有房、性格不作。心动烟花不多，但每个节日都有人陪你过。媒婆会说：「就这个，别看了。」",
+   judgeF:"门当户对的女性标准答案：年龄窗口内、长相耐看、性格不作。相处省心，见家长一次过。媒婆会说：「就这个，别看了。」",
+   risk:"风险提示：太稳了。前三个月你可能会怀疑「是不是太平淡」，别作，这是普通人能拿到的最好剧本。"},
+ up:{succ:"",
+   judgeM:"对方简历比你高一档：收入 / 身高 / 家底至少一项碾压。和他在一起生活规格升级。但饭桌上你得一直端着。",
+   judgeF:"对方的颜值 / 年龄就是硬通货，带你出去倍儿有面子。但追她的人能排到楼下，你得想清楚自己拿什么留住人。",
+   risk:"风险提示：估值差摆在那。对方见过太多高分选手，你的每一分都得靠「不可替代性」补：情绪价值、忠诚度，或者运气。"},
+ soul:{succ:"来电指数：<b style='color:#d9483b'>爆表</b>，但需要你先走出自己的壳",
+   judgeM:"性格和你正好互补：你冷场时他点火，你上头时他踩刹车。条件和你同档，但相处的化学反应完全不一样。",
+   judgeF:"性格和你正好互补：你冷场时她点火，你上头时她踩刹车。条件和你同档，但相处的化学反应完全不一样。",
+   risk:"风险提示：互补前期是心动，后期是磨合。i 人需要独处充电，e 人需要人陪。提前约好「各自安静」的规则。"},
+ moat:{succ:"长期适配度：<b style='color:#1f9d55'>高</b>，慢热型，越处越香",
+   judgeM:"无恶习、不赌不飘、下班就回家。婚恋估值体系里的标准护城河标的。前期平淡，但越处越稳，十年后你会回来谢这条推荐。",
+   judgeF:"不作不闹不乱花钱，恶习筛查全阴性。婚姻是长跑，这种人配速最稳。",
+   risk:"风险提示：老实人的反面是无聊。你要自己给生活找乐子，别指望 TA 制造惊喜。"},
+ look:{succ:"心动指数：<b style='color:#d9483b'>高</b>，但要接受条件单科的落差",
+   judgeM:"长相是 TA 最值钱的单科：走出去回头率实打实。但条件单科普通。你得用情绪价值或忠诚度补齐估值差。",
+   judgeF:"高分脸配普通简历，属于「带出去有面子、过日子要你多担待」的组合。颜值折现率高，但折旧也快。",
+   risk:"风险提示：颜值是易耗资产。十年后拼的还是柴米油盐，确认自己图的不是面子。"},
+ rich:{succ:"匹配成功率：<b style='color:#b8860b'>中高</b>，关键看两家条件能不能对上",
+   judgeM:"TA 自己条件普通，但家庭资产端厚实：买房几乎不操心。婚后生活质量的下限，由父母实力兜底。",
+   judgeF:"家底厚 + 家庭结构简单，估值体系里的「最优标的」画像。但家里强势意味着婆家话语权大，你准备好了吗？",
+   risk:"风险提示：家底是父母的，不完全是 TA 的。先搞清楚：钱在你手里，还是在他爸妈手里。"},
+ iron:{succ:"匹配成功率：<b style='color:#1f9d55'>高</b>，长辈好评率接近 100%",
+   judgeM:"编制是他的护城河：旱涝保收、社会认可、退休金漂亮。缺点是发财无望。但相亲市场里「稳」字值千金。",
+   judgeF:"在编 + 性格稳，属于长辈眼中的满分简历。工作规律顾家，缺点是收入上限低，别指望她陪你一起卷。",
+   risk:"风险提示：稳定 = 变化少。日子会重复，你要能接受一眼望到头（但很安全）的生活。"},
+ eq:{succ:"舒适度指数：<b style='color:#1f9d55'>极高</b>，但前期可能无感",
+   judgeM:"TA 的其他单科不亮眼，但情绪价值拉满：你加班到凌晨，家里灯是亮的；你发脾气，他先递台阶。",
+   judgeF:"她「作」的程度约等于零：情绪稳、会做饭、不查手机。缺点是平淡。如果你需要多巴胺，TA 给不了。",
+   risk:"风险提示：情绪价值不能当饭吃。确认 TA 的经济单科你能接受，别把对方当免费心理医生。"},
+ dili:{succ:"成长曲线：<b style='color:#1f9d55'>向上</b>，赌的是期货不是现货",
+   judgeM:"现在看简历普通，但行业和年龄都在上升期。期货型选手。你选的是预期，不是现在的报表。",
+   judgeF:"她的收入暂时不上档次，但人是上进的状态：肯学、肯干、对生活有规划。潜力要三五年后才变现。",
+   risk:"风险提示：预期有兑现不了的可能。判断潜力股别听嘴上说的，看他下班的两个小时在干什么。"},
+ local:{succ:"匹配成功率：<b style='color:#1f9d55'>高</b>，本地圈子内成交最快",
+   judgeM:"房子是父母的、工作就在家门口、周末回家吃饭。本地安居型。日子稳，缺点是生活半径小。",
+   judgeF:"本地姑娘、离家近、父母都在身边，婚后有人搭手带娃。缺点是她的全家都在这儿，你搬不走。",
+   risk:"风险提示：本地安居意味着父母存在感强。先聊清楚婚后住哪、离双方父母多远，比聊爱好重要。"},
+ care:{succ:"生活舒适度：<b style='color:#1f9d55'>极高</b>，属于「过日子」型",
+   judgeM:"挣得不算多，但家务全包、脾气好、你感冒他能请假来照顾你。情绪和生活双供给，长期持有体验好。",
+   judgeF:"她可能挣得没你多，但你下班有热饭、衣服有人收、生病有人跑前跑后。过日子型选手，市场低估款。",
+   risk:"风险提示：老好人的付出容易被当成理所当然。TA 对你好的每一天，都记得说声谢谢。"},
+ car:{succ:"生活规格：<b style='color:#b8860b'>高</b>，但陪伴指数要打折",
+   judgeM:"收入比你高一档，但常态加班、常年出差。钱到位了，人不在。婚后你要提前接受「一个人过日子」的常态。",
+   judgeF:"她自己就是卷王，收入和职级都在爬坡。但约会要排期，家庭和事业冲突时她会选事业，想清楚再追。",
+   risk:"风险提示：卷王的时间表里没有「随时陪你」。你要的是陪伴还是生活规格？他只能给一个。"},
+ hob:{succ:"来电指数：<b style='color:#d9483b'>高</b>，约会体验好",
+   judgeM:"条件和同档，但你们玩得到一起：徒步、桌游、演出都能当搭子。婚姻里有共同话题，比什么都保值。",
+   judgeF:"她有自己的爱好和生活，不粘人、有话聊。周末各玩各的也不焦虑，属于高质量陪伴型。",
+   risk:"风险提示：玩伴 ≠ 生活伴侣。爱好聊完了，记得聊钱、聊家务、聊孩子。这三样没有搭子可找。"},
+ jun:{succ:"心动指数：<b style='color:#d9483b'>高</b>，年龄差自带新鲜感",
+   judgeM:"比你小几岁的年下男生：精力足、听话、眼里有你。新鲜感拉满，但成熟度要打折看，大事你得拿主意。",
+   judgeF:"比你小几岁的年下女生：鲜活、眼里有你。但你得接受她还没定型的可能性。",
+   risk:"风险提示：年下的变量是成长。他现在围着你转，不代表他成熟起来之后还围着你转。想长期持有，先确认他的人生规划里有没有你。"},
+ star:{succ:"成长曲线：<b style='color:#b8860b'>陡</b>，上限高，波动也大",
+   judgeM:"在做自己的事：可能是创业、可能是自由职业。收入起伏，但拼劲和执行力是真的。属于高波动高上限的标的。",
+   judgeF:"自己在折腾一份事业，能量强、主意多。但她的现金流不稳定，你要接受过山车式的生活节奏。",
+   risk:"风险提示：创业型选手的账期和不安全感是绑定的。先聊清楚她的现金流能撑多久，再谈以后。"},
+ uni:{succ:"稳定指数：<b style='color:#1f9d55'>高</b>，长辈满意率极高",
+   judgeM:"军警消防系统：纪律性强、身体好、福利保障齐全。缺点是聚少离多、另一半要担起家里大部分事。",
+   judgeF:"系统内女生：自律、正、家风严。缺点是休假少、纪律多，约会节奏跟着排班走。",
+   risk:"风险提示：这个职业意味着长期的两地或值班。能不能接受「聚少离多的稳定」，先想清楚。"},
+ ret:{succ:"见识指数：<b style='color:#1f9d55'>高</b>，生活观现代",
+   judgeM:"海归背景：见世面、谈吐好、消费观现代。缺点是回国后落地感一般，择偶口味偏挑。",
+   judgeF:"留学回来的姑娘：独立、精致、英文随口就来。生活讲究，对伴侣的生活质感有要求。",
+   risk:"风险提示：精致是成本。她的生活标准摆在那，你的收入单科最好先过一遍她的人均消费。"},
+ art:{succ:"气质指数：<b style='color:#d9483b'>高</b>，日子有意思",
+   judgeM:"搞文艺或自由职业：审美在线、会生活、浪漫不缺。缺点是收入不稳、储蓄意识弱。",
+   judgeF:"文艺挂姑娘：拍照好看、日子过得有滋味、情绪感知力强。缺点是现实规划感弱，需要你更落地。",
+   risk:"风险提示：文艺气质的另一面是「不接地气」。谈风月很容易，谈房贷谁来还，记得早点谈。"},
+ spo:{succ:"活力指数：<b style='color:#1f9d55'>高</b>，身体底子好",
+   judgeM:"运动系男生：身材管理在线、阳光直率、负能量少。学历收入中等，但生活状态健康。",
+   judgeF:"运动系姑娘：身材好、性格敞亮、不作。约会爱往户外跑，缺点是心思相对简单直给。",
+   risk:"风险提示：阳光直给 = 情商余额有限。你要的是灵魂共鸣还是轻松相处？TA 更擅长后者。"},
+};
+function pickTypes(S){
+  // 固定三槽结构：上限 / 同频 / 互补 。 还原连麦红娘的「区间画像」逻辑
+  const rnd=()=>Math.random()*1.2;
+  // 婚配不对称（大超口径）：女条件普通仍有性别红利，可能配到稳定男；
+  // 男没钱没房+工作飘就是市场底层，体制内女（县城最抢手的资源）不会进他的池子
+  const mUnderclass = A.gender===0 && S.econ<6.2 && A.asset<3 && ![0,3,5].includes(A.job);
+  // 上限封顶：低分用户的「上限」只能是够得着的档，不许白拿颜值天花板 / 家底殷实
+  // 苛刻约束（相对化）：卡条件的条数超出自身档位能撑起的部分才扣分（门当户对的不罚）
+  const pickyPenalty=0; // 苛刻度相对化 2.0：资源类门槛已按自身档位生成，勾选属合理筛选，取消超档扣分（只留池子提示）
+  const effTotal=S.total-pickyPenalty;
+  const upOpen = effTotal>=62; // 只有 62 分以上（苛刻打折后）才开放「向上冲刺」
+  // 上限槽（现实里够得着的最好配置）。 各类按用户总分设准入门槛
+  const upper=[
+    // 颜值天花板：自身颜值≥6，或经济强到能替代颜值（大超口径：男的钱和学历能买颜值）；低分段排除
+    {t:'look',sc:((S.looks>=6||(S.M&&(S.econ>=7.2||S.income>=8.5)))&&effTotal>=58?2.5:-99)+rnd()},
+    // 家底殷实：用户家庭/家底本身要够得着（门当户对），低分段排除
+    {t:'rich',sc:((S.family>=7||A.family===0||A.famA>=3)&&effTotal>=58?2.5:-99)+rnd()},
+    // 向上冲刺：高分+高颜值才有资格，其余排除
+    {t:'up',sc:(upOpen&&S.looks>=6?2.5:-99)+rnd()},
+    // 体制内稳定：自身过得去才开放；男底层市场直接锁死（配不到体制内女）
+    {t:'iron',sc:((mUnderclass?-99:2.5)+(A.job===5?1:0)+(S.height>=7.5?0.5:0))+rnd()},
+    // 事业卷王：自己经济弱时的「经济上限」路线（钱到位人不在）
+    {t:'car',sc:((S.econ<6.2?1.9:-99)+(A.income<=1?0.4:0))+rnd()},
+    // 年下心动：大龄女性的现实路线之一（大超：年下是年龄窗口收窄后的真实选项）
+    {t:'jun',sc:((A.gender===1&&A.age>=3?2.3:-99))+rnd()},
+    // 本地安居：县城/三四线的现实上限，但男底层市场锁死（本地有房事业单位女轮不到光棍档）
+    {t:'local',sc:((mUnderclass?-99:(A.city>=3&&effTotal>=52?2.2:-99)))+rnd()},
+    // 海归精致：一线新一线 + 用户学历好时的向上路线（红娘资料里的高频人群）
+    {t:'ret',sc:((A.city<=1&&S.edu>=6.5&&effTotal>=62?2.1:-99))+rnd()},
+    // 军警消防：想要稳定保障的上限路线（福利齐全、家庭结构可靠）
+    {t:'uni',sc:((A.expect!==0?1.8:-99))+rnd()},
+    // 低分段保底上限：护城河老实人（同档，不会虚高）
+    {t:'moat',sc:(effTotal<58?3:-99)+rnd()},
+  ];
+  // 上嫁解锁：颜值 7 分（素人刘亦菲级）+ 学历好 + 情绪稳 → 家底殷实权重爆表（但需先过 58 分门槛）
+  if(S.looks>=7&&S.edu>=7&&S.emotion>=7&&effTotal>=58)upper.find(x=>x.t==='rich').sc+=4;
+  upper.sort((a,b)=>b.sc-a.sc);
+  const tUp=upper[0].t;
+  // 同频槽（门当户对 / 大概率结局；排除上限已用类型）
+  const same=[
+    {t:'safe',sc:(2+(A.marital!==0?1:0))+rnd()},
+    {t:'moat',sc:((A.vices===0?2:0.5))+rnd()},
+    {t:'iron',sc:((mUnderclass?-99:(A.job===5?2.5:0.8)))+rnd()},
+    {t:'local',sc:((mUnderclass?-99:(A.city>=3?2.1:0.8)))+rnd()},
+    {t:'hob',sc:1.4+rnd()},
+    {t:'dili',sc:((A.age<=2&&(A.income<=1||[2,4,6,7].includes(A.job))?2.1:0.6))+rnd()},
+    {t:'rich',sc:((S.family>=7?1.5:0.5))+rnd()},
+    // 创业奋斗：用户自己也在拼（互金/自由职业/服务业）时的同频路线
+    {t:'star',sc:(([2,4].includes(A.job)?1.9:0.8))+rnd()},
+    // 体育阳光：年轻用户同频的高频人群
+    {t:'spo',sc:((A.age<=3?1.5:0.9))+rnd()},
+    // 文艺自由：新一线以上城市用户常见同频
+    {t:'art',sc:((A.city<=2?1.4:0.9))+rnd()},
+  ].filter(x=>x.t!==tUp).sort((a,b)=>b.sc-a.sc);
+  const tSame=same[0].t;
+  // 互补槽（你缺什么补什么；排除前两槽已用类型）
+  const comp=[
+    {t:'soul',sc:((A.personality!==2?2:1)+(A.lovebrain!==2?0.5:0))+rnd()},
+    {t:'eq',sc:((S.emotion<=6.5?2:1)+(A.lovebrain===2?2.5:0))+rnd()},
+    {t:'care',sc:(((A.housework===3||A.temper>=2)?2.4:1.2)+(S.emotion<6?0.6:0))+rnd()},
+    {t:'hob',sc:((A.personality===0?1.9:1.3))+rnd()},
+    {t:'jun',sc:((A.gender===1&&A.age>=3?1.9:-99))+rnd()},
+    {t:'dili',sc:((A.age<=2?1.6:-99))+rnd()},
+    {t:'car',sc:(S.econ<5.8?1.4:-99)+rnd()},
+    // 体育阳光：你忙 / 你闷时互补的活力型
+    {t:'spo',sc:((A.workint>=2?1.8:1.1))+rnd()},
+    // 文艺自由：生活单调时的互补路线
+    {t:'art',sc:((A.housework<=1&&A.eqstyle!==0?1.5:-99))+rnd()},
+    // 军警消防：缺安全感的互补（纪律 + 保障）
+    {t:'uni',sc:((A.expect===0?1.6:-99))+rnd()},
+  ].filter(x=>x.t!==tUp&&x.t!==tSame).sort((a,b)=>b.sc-a.sc);
+  const tComp=comp[0].t;
+  return [{type:tUp,slot:"你的上限"},{type:tSame,slot:"你的同频"},{type:tComp,slot:"你的底线"}];
+}
+function eduText(s){return s>=7.9?"名校硕博":s>=7.3?"硕士":s>=6.8?"重点本科":s>=5.5?"本科":s>=4.3?"大专":"学历提升中";}
+function incomeText(s,gender){ if(gender==='M'){return s>=9.2?"年入 70w+":s>=8.3?"年入 40-70w":s>=7?"年入 20-40w":s>=5.5?"年入 10-20w":"年入 10w 内";} return s>=8.8?"年入 50w+":s>=7.8?"年入 30w+":s>=6.5?"年入 15-30w":s>=5.5?"年入 8-15w":"年入 8w 内";}
+// 职业×收入一致性：给每个职业设收入天花板，杜绝「体制内年入 70w / 工厂技师年入 70w」这类幻觉组合。
+// 返回该职业在给定城市能拿到的最高 income 档位 s（与 incomeText 同一标尺）。
+function jobIncomeCeil(job,city){
+  const j=job||""; const county=city>=3; // 县城/乡镇整体再降一档
+  // 起步/学徒/普通销售岗：即便在风口行业也还在爬坡，先压到低段（须在高薪规则之前判断）
+  if(/创业初期|技能学徒|学徒|应届|入门|初级|客服|理货|普工|家政|月嫂|售后|货运|司机|工厂|服务业|餐饮/.test(j))return county?5.0:5.6;
+  // 高薪职业：现金流天花板高，不封顶（不含「创业初期」，那类已在上面压掉）
+  if(/大厂|金融|程序员|投行|咨询|销售总监|项目经理|律所|会计所|老板|生意人|外企管理|科技公司中产|海归创业|工程项目经理/.test(j))return 9.2;
+  // 创业 / 自媒体 / 工作室：上限高但波动大，中高段而非封顶
+  if(/创业|自媒体|工作室|主理|电商运营/.test(j))return county?6.8:8.0;
+  // 医生：专业壁垒高，主任医师可到中高段，县城回落
+  if(/医生|医师|医院/.test(j))return county?7.2:8.2;
+  // 体制内 / 事业编 / 国企正式 / 教师 / 银行 / 护士等稳定岗：天花板明确，县城更低
+  if(/体制内|公务员|在编|教师|事业|国企|银行|护士|会计|人力资源|文职|社区|街道|幼师|政法|军警|消防|物业|单位/.test(j))return county?6.2:7.1;
+  // 文艺 / 设计 / 体育 / 新媒体运营 / 电商：中低收入段
+  if(/设计|艺术|文艺|摄影|音乐|插画|花艺|文案|编剧|瑜伽|体育|健身|舞蹈|运营|策展|手作|书店|自媒体|电商/.test(j))return county?5.8:6.8;
+  // 服务业 / 工厂 / 体力 / 初级岗：低收入段
+  return county?5.4:6.0;
+}
+// 从 incomeText 生成的文本反解回档位数值，便于按职业封顶
+function incomeScoreFromText(txt,gender){
+  const table=gender==='M'
+    ?[["70w+",9.2],["40-70w",8.3],["20-40w",7],["10-20w",5.5],["10w 内",4.5]]
+    :[["50w+",8.8],["30w+",7.8],["15-30w",6.5],["8-15w",5.5],["8w 内",4.5]];
+  for(const pair of table)if(txt&&txt.indexOf(pair[0])>=0)return pair[1];
+  return 4.5;
+}
+function assetText(s){return s>=7.5?"有房无贷 / 家底厚":s>=6.5?"有房（还贷中）":s>=5.5?"家里备了房（名义上）":s>=4.5?"有车，首付还在攒":s>=3.8?"无房无车，有点存款":"租房，存款有限";}
+function famText(s){
+  // 门当户对：对象家庭档位跟随你的父母职业档 + 对象分数（parentJob 新 8 档索引）
+  if(A.parentJob===0||s>=8.5)return "干部 / 高知家庭背景，底线非常高";
+  if(A.parentJob===1)return "省会 / 直辖市体制内家庭，平台高资源硬";
+  if(A.parentJob===2)return "地市体制内家庭，稳定有保障";
+  if(A.parentJob===3)return "县城体制内家庭，铁饭碗但平台小";
+  if(A.parentJob===4||(s>=7&&A.parentJob!==7))return "经商家庭，现金流厚实";
+  if(A.parentJob===5)return "个体户家庭，日子自己挣出来的";
+  if(A.parentJob===7)return "务农家庭，帮衬有限但人踏实";
+  return "工薪家庭，普普通通";
+}
+function famALevelText(s){return s>=9.5?"A9 · 亿级":s>=9?"A8.5 · 五千万级":s>=8.5?"A8 · 千万级":s>=7.8?"A7.5 · 五百万级":s>=7?"A7 · 百万级":s>=5.5?"A6 · 六位数（几十万）":"几十万以内";}
+/* 苛刻度相对化：综合分越高，允许卡的硬性条件越多——门当户对的卡条件不罚，超出自身档位才罚 */
+function pickyAllow(total){return total>=85?4:total>=75?3:total>=65?2:1;}
+function pickyOver(total,n){return Math.max(0,n-pickyAllow(total));}
+/* 身份类硬要求（未婚未育 / 父母帮带娃）是婚恋基本盘：红娘默认前提，不占苛刻名额、不警告不扣分。
+   资源类门槛（索引 0-5）已按自身档位动态生成，勾选本身是合理筛选——超档只做池子提示，不再扣分 */
+function pickyHardN(){const l=Array.isArray(A.pickyList)?A.pickyList:[];return l.filter(i=>i<=5).length;}
+/* 卡条件选项动态档位：门槛跟着自身条件走。自己年入 50w 卡「年入 20w+」没意义，显示就跟着抬 */
+function pickNames(){
+  return ["身高达标（男 178+ / 女 165+）",
+    A.looks>=5?"颜值顺眼（7 分以上）":"颜值顺眼（6 分以上）",
+    A.edu>=4?"硕士及以上":"本科及以上",
+    A.income>=6?"年入 100 万以上":A.income===5?"年入 70 万以上":A.income===4?"年入 50 万以上":A.income>=3?"年入 30 万以上":A.income>=2?"年入 20 万以上":"年入 15 万以上（量力卡）",
+    "本地有房","工作稳定（编制 / 大厂）","未婚未育","父母能帮衬带娃"];
+}
+function ageTextOf(userBand,offset){const mids=[21,23.5,27,30.5,34.5,40];let v=mids[userBand]+offset;v=Math.max(20,v);return Math.round(v)+" 岁上下";}
+function cityTextOf(){return ["一线同城","新一线同城","二线同城","三四线同城","同城或邻近县城"][A.city];}
+// 花名体系已移除：画像直接展示真实条件
+// 性格描述池：c = 对象性格倾向（E 热闹 / I 安静 / A 均衡），按用户 E/I 反向匹配
+const PTXT_POOL={
+ safe:[{t:"和你同频，热闹合拍，去哪都带上你",c:"E"},{t:"安静话少，但句句在点上",c:"I"},{t:"细水长流型，越处越暖",c:"A"}],
+ up:  [{t:"目标感强，有点直，但靠谱",c:"A"},{t:"气场全开，习惯了被追",c:"E"},{t:"外冷内热，优秀的人话都少",c:"I"}],
+ look:[{t:"高冷慢热，熟了话很多",c:"I"},{t:"阳光运动系，自来熟",c:"E"},{t:"精致挂，出门自带滤镜",c:"A"}],
+ rich:[{t:"见过世面，谈吐让人舒服",c:"A"},{t:"低调谦和，不显山露水",c:"I"},{t:"朋友圈精致，人也暖",c:"E"}],
+ iron:[{t:"按部就班，极度求稳",c:"A"},{t:"话不多，但件件有着落",c:"I"},{t:"开朗爱聊，话题多",c:"E"}],
+ dili:[{t:"眼里有光，聊未来会兴奋",c:"E"},{t:"闷头做事，话少但稳步上升",c:"I"},{t:"一边搬砖一边学新东西",c:"A"}],
+ local:[{t:"本地人脉广，朋友多",c:"E"},{t:"恋家，下了班就想回家",c:"I"},{t:"安稳知足，脾气被生活磨平了",c:"A"}],
+ care:[{t:"心细，记得你随口提过的每件事",c:"I"},{t:"会做饭，记得你爱吃的菜",c:"A"},{t:"热心肠，朋友眼里的老好人",c:"E"}],
+ car: [{t:"日程排到下个月，雷厉风行",c:"A"},{t:"开会比吃饭准时，效率挂",c:"I"},{t:"饭局不断，社交即工作",c:"E"}],
+ hob: [{t:"有自己的小圈子，活得有滋味",c:"E"},{t:"安静玩家，装备比话多",c:"I"},{t:"对爱好投入，容易着迷",c:"A"}],
+ jun: [{t:"活泼黏人，情绪来得快去得快",c:"E"},{t:"安静少年感，会脸红",c:"I"},{t:"嘴甜爱撒娇，心态年轻",c:"A"}],
+ star:[{t:"满脑子新点子，聊起来停不下",c:"E"},{t:"安静做事型，爆发力强",c:"I"},{t:"边干边想，执行派",c:"A"}],
+ uni: [{t:"站有站相，自律到刻板",c:"I"},{t:"正气话少，答应了就做到",c:"A"},{t:"集体生活出来的，热络直爽",c:"E"}],
+ ret: [{t:"见识广，话题国际范",c:"E"},{t:"礼貌有距离感，熟了才打开",c:"I"},{t:"生活讲究，节奏从容",c:"A"}],
+ art: [{t:"感知力强，情绪细腻",c:"I"},{t:"浪漫挂，会制造小惊喜",c:"E"},{t:"随性温和，不争不抢",c:"A"}],
+ spo: [{t:"精力旺盛，闲不住",c:"E"},{t:"直球选手，不会拐弯",c:"A"},{t:"安静练挂，自律控",c:"I"}],
+};
+const usedPTxt=new Set();const usedJobs=new Set();
+function getPTxt(type){
+  if(type==='soul')return A.personality===1?"E 人，主动点火型":"安静 i 人，居家充电型";
+  if(type==='eq')return "情绪极稳，吵架先递台阶";
+  if(type==='moat')return "无不良嗜好，下班就回家";
+  if(type==='care')return "脾气好，会照顾人，家务主动型";
+  if(type==='jun')return "心态年轻，爱玩，眼里有你";
+  const userE=A.personality===0, userI=A.personality===1;
+  let pool=(PTXT_POOL[type]||[{t:"性格随和，相处不累",c:"A"}]).filter(x=>!usedPTxt.has(x.t));
+  if(!pool.length)pool=PTXT_POOL[type];
+  // 用户是 E → 优先安静/互补；用户是 I → 优先热闹/互补
+  const prefer=userE?["I","A"]:userI?["E","A"]:["A","E","I"];
+  let cand=pool.filter(x=>prefer.includes(x.c));
+  if(!cand.length)cand=pool;
+  const pick=cand[Math.floor(Math.random()*cand.length)].t;
+  usedPTxt.add(pick);
+  return pick;
+}
+function makeProfile(type,S,slot){
+  const m=PT_META[type], tx=PT_TXT[type];
+  const targetG=A.gender===0?'F':'M'; // 默认异性恋：对象性别自动取反向
+  // ===== 上限封顶：低分用户拿不到远高于自己档的对象分数 =====
+  // 苛刻用户按打折分封顶（相对化）：卡条件超出自身档位的部分才算数，门当户对不压档
+  const effT = S.total; // 超档扣分已取消（资源类门槛锚定自身档位，属合理筛选）
+  // 槽位偏移：上限明显好半档（收入/颜值/家底都抬），底线放宽半档（条件让步、性格补位）
+  const slotAdj = slot==="你的上限"?0.8 : slot==="你的底线"?-0.5 : 0;
+  const headroom = effT<50?2 : effT<58?4 : effT<66?7 : m.dt;
+  let t=Math.max(30,Math.min(93,effT+slotAdj*10+Math.min(m.dt,headroom)));
+  let tgS=t/10;
+  const rk=a=>a[0]+Math.random()*(a[1]-a[0]);
+  // 颜值封顶：对象颜值随用户总分收紧，绝不让低分用户抽到 7+ 的「颜值天花板」
+  const looksCeil = effT<50?5 : effT<58?5.5 : effT<66?6.5 : effT<74?7 : 7.5;
+  let lkLo=m.lk[0], lkHi=m.lk[1];
+  if(lkHi>looksCeil){const shift=lkHi-looksCeil;lkLo=Math.max(4,lkLo-shift);lkHi=looksCeil;}
+  let looks=Math.round((lkLo+Math.random()*(lkHi-lkLo))*2)/2;
+  // 婚配方向不对称（大超口径）：男找女向下兼容+看貌 → 女对象颜值带溢价；
+  // 女找男向上兼容+看条件 → 男对象颜值平压（好条件男的配偶普遍颜值普通年轻）。
+  // 但用户自己脸 / 身材是硬短板时，好看的对象直接出局——好看的人有得挑，不会接这个档
+  if(type!=='look'){
+    if(targetG==='F'){
+      // 男找女看貌：女对象颜值锚定「用户自身颜值 +0.6」浮动（±0.5 随机），并按槽位拉开——
+      // 上限可贴自身颜值高半档，同频略低半档，底线再降一档（底线还出 7 分刘亦菲是幻觉）；
+      // 二婚用户的对象颜值整体再压半档且封顶 7（二婚市场的真实颜值供给）；
+      // 用户脸 / 身材硬短板时压一档（好看女不接这个档）
+      const slotLookAdj = slot==="你的上限" ? 0.2 : slot==="你的底线" ? -1.0 : -0.3;
+      const divLookAdj = A.marital!==0 ? -0.5 : 0;
+      const lookCeil2 = A.marital!==0 ? Math.min(looksCeil,6.5) : looksCeil;
+      const userShort=(S.looks<4.5||S.height<5.5);
+      const anchor=userShort?Math.min(lookCeil2,Math.max(4,S.looks-0.3+slotLookAdj))
+                            :Math.min(lookCeil2,Math.max(4.5,S.looks+0.6+slotLookAdj+divLookAdj+(Math.random()-0.5)));
+      looks=Math.round(Math.min(lookCeil2,Math.max(4,anchor))*2)/2;
+    }else{
+      looks=Math.max(4,looks-0.2);
+    }
+    if(A.marital!==0) looks=Math.min(looks,6.5); // 二婚封顶同样约束「颜值天花板型」
+    looks=Math.round(looks*2)/2;
+  }
+  let ageTxt=ageTextOf(A.age, targetG==='M'?2+Math.floor(Math.random()*3):-(1+Math.floor(Math.random()*2)));
+  // 身高多样化（市场分布：178+ 男性约两成，不存在「人均 180」）：
+  // 女用户的男对象身高随对象档位分档浮动，低档对象里 172-175 是主力；男用户的女对象身高同理
+  let height = targetG==='M'?(tgS>=8?"183 左右":tgS>=7?(Math.random()<0.55?"178 左右":"180 左右"):tgS>=6?(Math.random()<0.5?"177 左右":"175 左右"):tgS>=5?(Math.random()<0.5?"174 左右":"172 左右"):"170 左右")
+                              :(tgS>=7.5?"168 左右":tgS>=6.5?(Math.random()<0.5?"166 左右":"164 左右"):tgS>=5.5?(Math.random()<0.5?"163 左右":"161 左右"):"159 左右");
+  let income;
+  // 城市锚定：画像收入必须跟着用户所在城市的工资水位走——
+  // 县城体制内男年入就 8-15w，给县城女配「年入 40-70w 硕博公务员」是幻觉
+  const cityIncAdj = A.city>=3?-1.3 : A.city===2?-0.5 : 0;
+  // 大龄现实路线（大超校准）：33+ 用户选「向上」时，画像走两条现实路线，不再两头都占
+  let routeJudge="";
+  if(type==='up'&&A.age>=3&&targetG==='M'){
+    if(Math.random()<0.5){
+      ageTxt=ageTextOf(A.age,10+Math.floor(Math.random()*5));
+      income=incomeText(Math.min(9,tgS+1+cityIncAdj),'M');
+      routeJudge="现实路线一：大你十岁上下、经济更厚、大概率离异的男性。同龄高分男不在这个区间。两头都占的市场里不存在。";
+    }else{
+      ageTxt=ageTextOf(A.age,4+Math.floor(Math.random()*2));
+      height="173 左右";
+      routeJudge="现实路线二：大你四五岁但有明显短板（身高 / 家庭负担）的未婚男。同龄高分男同样不在这个区间。";
+    }
+  }
+  // 大龄女性上限收入上调：37+ 向上画像走「收入更厚」的现实路线（大超：大龄女要经济兜底，不是同龄穷男）
+  if(A.age>=4&&targetG==='M'&&(type==='up'||type==='rich')){
+    t=Math.max(30,Math.min(93,S.total+8)); tgS=t/10;
+    if(type==='up')income=incomeText(Math.min(9,tgS+0.5+cityIncAdj),'M');
+    routeJudge=routeJudge||"现实校准：你这个年龄段向上匹配，对象的经济单科必须比你厚。同龄同收入的男人在市场上不会主动进入这个区间。";
+  }
+  // 新类型专属处理
+  if(type==='jun'){ ageTxt=ageTextOf(A.age, -(3+Math.floor(Math.random()*4))); } // 年下：比你小 3-6 岁
+  // 职业池按对象分数分档：低分对象不再抽到"体制内有房"的幻觉配置
+  let job;
+  const pickJob=arr=>{let c=arr.filter(j=>!usedJobs.has(j));if(!c.length)c=arr;const j=c[Math.floor(Math.random()*c.length)];usedJobs.add(j);return j;};
+  if(type==='iron'){ job = targetG==='M'?'体制内公务员':'在编教师'; }
+  else if(type==='uni'){ job = targetG==='M'?pickJob(["军警系统","消防系统","政法系统"]):pickJob(["军警系统","消防文职","政法系统"]); }
+  else if(type==='ret'){ job = targetG==='M'?pickJob(["外企管理岗","咨询 / 投行","科技公司中产岗","海归创业"]):pickJob(["外企职员","留学机构","品牌市场","设计 / 策展"]); }
+  else if(type==='star'){ job = targetG==='M'?pickJob(["创业中","自由职业","自媒体 / 电商","工作室主理人"]):pickJob(["自媒体博主","网店经营","花店 / 咖啡店主理人","自由设计师"]); }
+  else if(type==='art'){ job = targetG==='M'?pickJob(["摄影 / 视频创作","音乐 / 演出行业","设计 / 插画","独立书店主理"]):pickJob(["插画 / 手作","花艺师","文案 / 编剧","瑜伽老师"]); }
+  else if(type==='spo'){ job = targetG==='M'?pickJob(["健身教练","体育老师","体育用品行业","国企正式工"]):pickJob(["健身教练","体育老师","舞蹈老师","普通公司职员"]); }
+  else if(type==='local'){ job = targetG==='M'?pickJob(["本地国企 / 单位","家里生意帮手","社区 / 街道工作","物业工程稳定岗"]):pickJob(["本地事业单位","家里生意帮手","社区文职","幼师"]); }
+  else if(type==='care'){ job = targetG==='M'?pickJob(["餐饮 / 服务业","货运 / 司机","工厂技师","售后维修"]):pickJob(["护士","家政 / 月嫂","餐饮 / 服务业","超市理货"]); }
+  else if(type==='dili'){ job = targetG==='M'?pickJob(["新行业从业","销售","创业初期","技能学徒"]):pickJob(["新媒体运营","销售","电商客服","化妆师 / 手作"]); }
+  else if(type==='car'){ job = targetG==='M'?(A.city>=3?pickJob(["本地生意人","建材 / 酒水生意","工程项目经理","个体老板"]):pickJob(["互联网大厂","金融从业","销售总监","工程项目经理"])):pickJob(["电商运营主管","金融从业","律所 / 会计所","互联网大厂"]); }
+  else if(targetG==='M'){
+    // 城市锚定：县城/三四线的男对象池是体制内、本地国企、家里生意——互联网大厂和金融岗不在县城
+    const cityLock=A.city>=3;
+    job = tgS>=7?pickJob(cityLock?["体制内公务员","本地国企 / 单位","医院正式工","家里生意"]:["互联网大厂","金融从业","医生","创业中"])
+        : tgS>=6?pickJob(cityLock?["体制内基层","普通公司职员","个体经营","本地国企"]:["程序员","国企正式工","普通公司职员","体制内基层"])
+        : pickJob(["普通公司职员","销售","个体经营","工厂 / 服务业"]);
+  }  else{
+    job = tgS>=6.8?pickJob(["在编教师","体制内公务员","银行职员"])
+        : tgS>=5.8?pickJob(["会计","护士","人力资源","公司文职"])
+        : pickJob(["销售","客服 / 行政","个体户","普工"]);
+  }
+  // 类型专属修正：军警/运动系身体条件好
+  if((type==='uni'||type==='spo')&&targetG==='M')height="180 左右";
+  if(income===undefined){
+    // 婚配方向：女找男 → 男对象经济抬半档（女向上找，条件要靠上）；
+    // 男找女 → 女对象经济压大半档（配对里男方条件要略高于女方，门当户对+男高一点才是市场常态）
+    income = targetG==='M' ? incomeText(Math.min(9.2,tgS+0.5+cityIncAdj),'M') : incomeText(Math.max(4.2,tgS-1.0+cityIncAdj),'F');
+  }
+  if(type==='car')income=incomeText(Math.min(8.8,tgS+0.7),targetG); // 卷王：收入抬半档（钱到位人不在）
+  if(type==='care')income=incomeText(Math.max(4.2,tgS-0.3),targetG); // 暖心：收入略压（体贴但不富贵）
+  // 大龄女性统一校准：35+ 女用户的男性画像，收入一律按「比你厚一档」走（大超：大龄女上限=经济兜底）
+  if(A.age>=4&&targetG==='M')income=incomeText(Math.min(8.8,tgS+0.8+cityIncAdj),'M');
+  // 女对象身材：好身材 = 用户自己身形过得去才够得着；用户自己胖 / 矮，清一色 96 斤的女不会出现
+  // 身材锚定（婚配交换逻辑）：男用户条件越好越挑得到好身材——
+  // 顶配男（82+）配 95 斤好身材是现实；普通/穷男还想要「又美又瘦」就是幻觉，按档给普通身材
+  const pWeight = targetG==='M'?(tgS>=7?"150 斤上下":tgS>=5.5?(Math.random()<0.5?"148 斤上下":"152 斤上下"):"145 斤上下，壮实型")
+                              :(S.total>=82?(Math.random()<0.5?"95 斤上下，身材出挑":"98 斤上下")
+                              :S.total>=72?(Math.random()<0.6?"100 斤上下":"104 斤上下")
+                              :S.total>=62?(Math.random()<0.5?"102 斤上下":"106 斤上下，微肉感")
+                              :(Math.random()<0.5?"106 斤上下":"110 斤上下，普通身材"));
+  // 家底封顶：低分用户对象家底压在「100 万以内」，不白拿 A6/A7
+  const famCeil = effT<55?5.4 : effT<62?6.8 : 10;
+  // 家底门当户对锚定：对象家底围绕「你自家家底档」浮动，不是跟着总分飘——
+  // 上限最多比你高一档（500 万匹配亿级这种事市场里不存在），同频贴着你，底线放宽一档半
+  const userFam=FAM_A_MAP[A.famA]||4;
+  // 高个人分的白手用户（75+）：对象家底不低于「城市有房中产」档，潜力股靠个人条件换家庭配置
+  // 女找男：男对象家底比女方再抬半档内（女找男看家底，男高一点才是对等）
+  const famSameAdj=targetG==='M'?0.5:0.3;
+  const famAnchor=Math.max(userFam+(slot==="你的上限"?0.6:slot==="你的底线"?-1.1:famSameAdj),(tgS>=7.5?(slot==="你的上限"?7.8:7.0):0));
+  const famCapAdj=targetG==='M'?1.2:0.8;
+  const famScore=Math.min(famCeil,tgS+famCapAdj,Math.max(4,famAnchor));
+  const famA=famALevelText(famScore);
+  let asset = type==='rich'?(targetG==='M'?"家里多套房，资产端厚":"家里资产可观，多为独生")
+    :type==='local'?"父母名下有房（婚后大概率同住）":assetText(tgS+(targetG==='M'?0.3:-0.2));
+  // 女对象学历压半档：男找女不要求对方学历比自己靠上（学历女在市场里反而挑），女用户的男对象学历保持贴档；
+  // 城市锚定：县城的硕博本来就少（选调生除外），画像学历随城市水位下调
+  const cityEduAdj=A.city>=3?-0.8:A.city===2?-0.3:0;
+  let edu = type==='look'?eduText(Math.max(4.5,tgS-1)):(targetG==='F'?eduText(tgS-0.5+cityEduAdj):eduText(tgS+cityEduAdj));
+  // 海归：学历标注海外背景
+  if(type==='ret'&&edu!=="名校硕博")edu=edu+"（海外）";
+  let fam = type==='rich'?"父母经商 / 干部，家底是硬通货":famText(tgS);
+  const pTxt = getPTxt(type);
+  let fitVal=Math.round(rk(m.fit));
+  let succ=tx.succ;
+  if(type==='up'){
+    const gap=Math.max(1,t-S.total);
+    const rate=Math.max(8,Math.round(42-gap*2.4));
+    succ=`追到成功率：<b style='color:#b8860b'>约 ${rate}%</b>。前提是你得把自己值钱的单科先亮出来`;
+  }
+  // 契合度与用户总分强挂钩：低分用户不再白拿 85+ 契合度
+  const fitCap=Math.round(46+S.total*0.44); // 45分→66, 55→70, 70→77, 85→83
+  if(fitVal>fitCap)fitVal=fitCap;
+  // 苛刻折扣（相对化）：只有超出自身档位的苛刻条数才折契合度
+  const overN=pickyOver(S.total,pickyHardN()); // 只数资源类，身份类基本盘不占名额
+  if(overN>=1){ fitVal=Math.max(40,fitVal-overN*2); } // 提示性微调，不再重罚
+  if(S.total<52 && type!=='up'){ fitVal=Math.max(52,fitVal-4);
+    succ="匹配成功率：<b style='color:#d93025'>偏低</b>。先说难听的：这份画像已经是市场按「够得着」原则放宽后的结果，不是你理想中的配置。";
+  }
+  let judge2= targetG==='M'?tx.judgeM:tx.judgeF;
+  if(routeJudge) judge2="🧭 "+routeJudge+" "+judge2;
+  if(S.total<52) judge2="先泼冷水：你的单科表撑不起理想剧本，下面这个画像属于现实档位，挑的时候把「合适」放在「心动」前面。"+judge2;
+  // 婚史联动：离异未育 / 离异已育分档处理
+  const acceptPast=(type==='safe'||type==='moat'||type==='eq');
+  let pMarital = A.marital===0 ? "未婚"
+    : (acceptPast?"离异再婚（能接受你的婚史）":"未婚（是否介意你的婚史需当面确认）");
+  // 二婚市场对象分布（头条/婚介口径：二婚池里大部分对象也是二婚，条件好的未婚男是少数）：
+  // 离异用户的对象按现实概率给「离异」标签——你条件越好，配到未婚男的概率越大
+  if(A.marital!==0){
+    const divProb = A.marital===2 ? (tgS>=7?0.55:0.75) : (tgS>=7?0.45:0.65);
+    if(Math.random()<divProb){
+      pMarital = Math.random()<0.5 ? "离异未育"
+        : "离异"+(A.marital===2?"已育（各带各的，最常见的二婚组合）":"（能接受你的婚史）");
+    }else{
+      pMarital = "未婚"+(acceptPast?"（不介意你的婚史，池里的少数派）":"（是否介意需当面确认）");
+    }
+  }
+  if(A.marital!==0){
+    if(A.marital===2){
+      fitVal=Math.max(50,acceptPast?fitVal-6:fitVal-14);
+      judge2+="另外：你离异已育，这是市场里审查最严的一档。TA 是否真接受带娃，第一次见面就要聊透，别拖到动心之后。";
+    }else if(!acceptPast){fitVal=Math.max(55,fitVal-9);}
+    else{fitVal=Math.max(56,fitVal-3);}
+    if(A.marital===1) judge2+="另外：你离异，TA 对二婚的真实态度，建议第一次见面就确认，别拖到动心之后。";
+  }
+  // 择偶硬性要求落地：门槛随用户自身档位动态化（卡「年入 50w+」的对象就得配得上），分数够不着的如实标注
+  const pk=Array.isArray(A.pickyList)?A.pickyList:[];
+  const PKN=pickNames();
+  const unmet=[];
+  if(pk.includes(0)){ if(tgS>=6) height=targetG==='M'?"180 以上":"165 以上"; else unmet.push(0); }
+  if(pk.includes(1)){ const needLk=A.looks>=5?7:6; if(Math.min(looksCeil,7.5)>=needLk) looks=Math.max(looks,needLk); else unmet.push(1); }
+  if(pk.includes(2)){
+    if(A.edu>=4){ if(edu==="本科"||edu==="大专"||edu==="学历提升中"){ if(tgS>=6.8) edu="硕士"; else unmet.push(2); } }
+    else if(edu==="大专"||edu==="学历提升中"){ if(tgS>=5.8) edu="本科"; else unmet.push(2); }
+  }
+  if(pk.includes(3)){
+    const needInc=A.income>=6?9.2:A.income===5?8.3:A.income===4?8.0:A.income>=3?7.2:6.2;
+    if(tgS>=needInc) income=incomeText(Math.max(needInc,tgS),targetG); else unmet.push(3);
+  }
+  if(pk.includes(4)){ if(tgS>=6.2) asset="名下有房（无贷款或还贷中）"; else if(tgS>=5.5) asset="名下有房（还贷中）"; else unmet.push(4); }
+  if(pk.includes(5)){ if(tgS>=5.8) job=(targetG==='M'?"体制内公务员 / 国企正式工":"在编教师 / 体制内职员"); else unmet.push(5); }
+  if(pk.includes(6)){ pMarital = "未婚未育"; }
+  if(pk.includes(7)){ fam+="，父母能帮衬带娃"; }
+  if(unmet.length){
+    judge2="先说清一件事：你卡的条件里有 "+unmet.map(i=>PKN[i].replace(/（[^）]*）/,"")).join("")+"，按你当前的综合分，这个档位的对象满足不了"+(unmet.length>1?"这几条":"这一条")+"；画像里其余条件已按你的要求配齐，满足不了的别硬等。"+judge2;
+  }
+  // 分槽拉开契合度：同频最高（最可能成），上限压 6-12 分（够一够的），底线居中（保底盘）
+  const slotOff = slot==='你的上限' ? -(6+Math.round(Math.random()*6))
+    : slot==='你的同频' ? Math.round(Math.random()*2)
+    : -(2+Math.round(Math.random()*3));
+  fitVal=Math.max(40,fitVal+slotOff);
+  // 兄弟姐妹：对象分数越高独生概率越大（高分独生是市场标配）；有弟妹时与对象家底联动——
+  // 家底厚的有弟弟也不分流，家底薄的照实标注（红娘必问项，藏着没意义）
+  const soloP=Math.min(0.82,0.22+tgS*0.08+(slot==="你的上限"?0.08:0));
+  let pSibs;
+  if(Math.random()<soloP)pSibs="独生子女";
+  else{
+    const hasBro=Math.random()<0.5;
+    pSibs=famScore>=8.5?(hasBro?"有弟弟（家底厚，不分流）":"有个妹妹")
+         :famScore>=7?(hasBro?"有弟弟（家底殷实，影响不大）":"有个妹妹")
+         :(hasBro?"有弟弟（家产要留心）":"有个妹妹（影响不大）");
+  }
+  // ===== 职业×收入一致性校准（最后一步，覆盖前面所有 income 赋值）=====
+  // 收入此前只跟对象分数走，不看职业 → 体制内/工厂技师也被顶到 70w+。
+  // 这里按职业封顶：稳定岗收入天花板低，只有高薪职业才配得上高收入档。
+  const incScore=incomeScoreFromText(income,targetG);
+  const incCeil=jobIncomeCeil(job,A.city);
+  if(incScore>incCeil) income=incomeText(incCeil,targetG);
+  return {age:ageTxt,height,weight:pWeight,edu,job,income,asset,fam,famScore,famA,looks,pTxt,fit:fitVal,succ,judge:judge2,risk:tx.risk,name2:m.name,sh:m.sh,slot,type,pMarital,pSibs,unmet,pickNames:pk.map(i=>PKN[i])};
+}
+
+/* ============ 结果页 ============ */
+function radar(ctx,S,P,k=1){
+  const w=ctx.canvas.width,h=ctx.canvas.height,cx=w/2,cy=h/2-6,R=Math.min(w,h)/2-52;
+  ctx.clearRect(0,0,w,h);
+  const dims=[S.looks,S.edu,S.econ,S.family,S.age,S.emotion].map(x=>Math.max(0,Math.min(10,x))*k);
+  ctx.strokeStyle="rgba(0,0,0,.08)";ctx.lineWidth=1;
+  for(let r=1;r<=4;r++){ctx.beginPath();
+    for(let i=0;i<6;i++){const a=Math.PI*2*i/6-Math.PI/2;const x=cx+Math.cos(a)*R*r/4,y=cy+Math.sin(a)*R*r/4;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.stroke();}
+  const labels=["颜值","学历","经济","家庭","年龄","性格"];
+  ctx.font="13.5px sans-serif";
+  labels.forEach((l,i)=>{const a=Math.PI*2*i/6-Math.PI/2;
+    const lx=cx+Math.cos(a)*(R+20),ly=cy+Math.sin(a)*(R+20);
+    ctx.textAlign=Math.abs(Math.cos(a))<0.3?"center":(Math.cos(a)>0?"left":"right");
+    ctx.fillStyle="#4a5058";ctx.font="600 14px sans-serif";
+    ctx.fillText(l,lx,ly);
+    ctx.fillStyle="#8a919c";ctx.font="12px sans-serif";
+    ctx.fillText(dims[i].toFixed(1),lx,ly+19);});
+  function poly(vals,color,fill,withDots){
+    ctx.beginPath();
+    vals.forEach((v,i)=>{const a=Math.PI*2*i/6-Math.PI/2;const x=cx+Math.cos(a)*R*v/10,y=cy+Math.sin(a)*R*v/10;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();
+    ctx.fillStyle=fill;ctx.fill();
+    ctx.save();ctx.shadowColor=color;ctx.shadowBlur=7;ctx.shadowOffsetY=1;
+    ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.lineJoin="round";ctx.stroke();ctx.restore();
+    if(withDots)vals.forEach((v,i)=>{const a=Math.PI*2*i/6-Math.PI/2;
+      ctx.beginPath();ctx.arc(cx+Math.cos(a)*R*v/10,cy+Math.sin(a)*R*v/10,3.4,0,Math.PI*2);
+      ctx.fillStyle=color;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.6;ctx.stroke();});
+  }
+  const eduNum=({名校硕博:8.2,硕士:7.4,重点本科:7.2,本科:6,大专:4.5,学历提升中:3.5})[P.edu]||6;
+  const incNum=P.income.includes("70w")||P.income.includes("50w")?9.2:(P.income.includes("40")||P.income.includes("30"))?8.5:(P.income.includes("20")||P.income.includes("15"))?7:5.5;
+  const p2=[Math.min(10,P.looks*1.3)*k,eduNum*k,incNum*k,P.famScore*k,(P.age.startsWith("2")?8:6.5)*k,7*k];
+  poly(p2,"#e08573","rgba(224,133,115,.16)",true);
+  poly(dims,"#4a6cf0","rgba(74,108,240,.14)",true);
+  ctx.fillStyle="#3a6ff0";ctx.fillRect(10,10,10,3);ctx.fillStyle="#8a919c";ctx.textAlign="left";ctx.fillText("你",24,15);
+  ctx.fillStyle="#d9483b";ctx.fillText("TA",24,31);
+}
+function stars(n){const s=Math.max(0,Math.min(5,Math.round(n/2)));return "★".repeat(s)+"☆".repeat(5-s);}
+
+/* ============ 尊享版 · 深度解读引擎 ============ */
+function vipDeepHTML(S,A,tier,tierName){
+  const M=S.M;
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  // 九科全表：名称 / 分数 / 权重 / 能否改 / 市场均值
+  const subs=[
+    ["颜值",S.looks,S.w.looks,"难改"],["年龄",S.age,S.w.age,"不可改"],
+    ["身形",S.height,S.w.height,"可改"],["学历",S.edu,S.w.edu,"难改"],
+    ["经济",S.econ,S.w.econ,"可改"],["家境",S.family,S.w.family,"不可改"],
+    ["性格情绪",S.emotion,S.w.emotion,"可改"],["婚恋史",S.marital,S.w.marital,"不可改"],
+    ["生活习惯",S.moat,S.w.moat,"可改"]
+  ];
+  const avg={颜值:4.8,年龄:6.2,身形:6.2,学历:6.0,经济:5.5,家境:5.5,性格情绪:6.8,婚恋史:8.2,生活习惯:7.2};
+  const diagOf=(n,v)=>{
+    const d=v-avg[n];
+    if(v>=7.5)return {t:"招牌长板",c:"#b8860b",txt:"这一科是你的门面，红娘会主动拿它当开场白，面试时往死里用。"};
+    if(d>=0.8)return {t:"高于行情",c:"#1f9d55",txt:"明显在水位线之上，是你的稳定加分项，稳住就行。"};
+    if(d>=-0.5)return {t:"接近均值",c:"#5b7a99",txt:"和市场平均基本持平，不算加分也不拖后腿，属于「不出错」项。"};
+    if(v>=4.2)return {t:"略低于行情",c:"#c98a2b",txt:"比平均矮一截，会被同档对手比下去，能补就补一点。"};
+    return {t:"红线短板",c:"#d93025",txt:"这一科会被一部分人直接 pass。综合分再高也拦不住单科一票否决，要么改要么认。"};
+  };
+  const sorted=[...subs].sort((a,b)=>a[1]-b[1]);
+  const weakest=sorted[0], strongest=[...subs].sort((a,b)=>b[1]-a[1])[0];
+  // 最值得补：可改单科里分数最低的
+  const fixable=sorted.filter(x=>x[3]==="可改");
+  const topFix=fixable[0];
+  // 行动建议库（按单科）
+  const ACTION={
+    "身形":["把规律运动排进日程，3 个月减/增 5-8 斤在照片和见面观感上是肉眼可见的差别","衣品比体重更快见效：合身剪裁 + 干净配色，视觉身形立刻上一个档","体测数据别写虚的，见面露馅反而扣分"],
+    "经济":["未来 3 个月把收入结构理清楚：主业之外有没有可复制的副业现金流","先别急着展示消费，把「稳定性」讲明白——红娘和对方家长看的是抗风险能力","负债比存款更影响定价，先把高息负债压下来"],
+    "性格情绪":["练习「先接情绪再讲道理」：相亲里 80% 的加分来自让对方舒服，不是你说得多对","把最容易炸的场景写下来，提前想好一句软回应","情绪稳定是能练出来的：固定作息 + 减少无效争执，两个月就有反馈"],
+    "颜值":["发型 + 眉形是性价比最高的两项，一周内就能改，效果顶整容级","找到适合自己的穿搭色系和版型，比护肤更快出效果","皮肤状态靠睡眠和防晒，长期但复利高"],
+    "学历":["学历短期难改，但可以用证书/作品/谈吐把「学习能力强」立起来","别在学历上编故事，一戳就破，反而全盘皆输"],
+    "家境":["家境不可改，讲清楚结构和现状即可，别过度包装","把「独立、不啃老、有能力」讲出来，能对冲一部分家境疑虑"],
+    "年龄":["年龄不可逆，就把状态管理好——同龄里显年轻就是优势","把择偶范围按年龄重新校准，别在够不着的池子里空耗"],
+    "婚恋史":["婚史如实说，越坦荡越不掉分；遮掩才是真正的雷","把上一段没成的原因归因到自己能改的地方，展示成长性"],
+    "生活习惯":["烟酒赌这类习惯是估值漏水点，先戒可见的部分","把作息、运动、消费习惯做成可描述的「自律标签」"]
+  };
+  // 话术生成
+  const good=[["颜值",S.looks],["年龄",S.age],["身形",S.height],["学历",S.edu],["经济",S.econ],["家境",S.family],["性格",S.emotion]].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+  const bad=[["颜值",S.looks],["年龄",S.age],["身形",S.height],["学历",S.edu],["经济",S.econ],["家境",S.family],["性格",S.emotion]].sort((a,b)=>a[1]-b[1])[0][0];
+  const weaknessLine={
+    "颜值":"长得不是最出挑的那类，但胜在耐看、相处舒服——把话题往性格和相处上带",
+    "年龄":"年龄不占优势，就强调状态和成熟度，别回避、自嘲一句反而加分",
+    "身形":"身材普通，靠穿搭和体态撑，见面比照片更注意站姿和仪态",
+    "学历":"学历一般，就讲执行力和学习速度，用作品说话",
+    "经济":"收入还在爬坡，讲清楚上升势头和稳定性，别硬撑场面",
+    "家境":"家里条件普通，就讲独立自主，不啃老本身就是加分项",
+    "性格":"性格偏内敛，别硬装外向，讲「靠谱、能落地」反而更打动人",
+    "婚恋史":"有过婚史，坦荡说、归因到自己能改的地方，展示成长",
+    "生活习惯":"生活习惯上还有优化空间，已经在上手调整了，展示行动力"
+  }[bad]||"短板如实说，但一定要带上你正在改的动作";
+  // 避坑：按分数最低的两科给方向
+  const avoidMap={
+    "经济":["别一上来就对经济条件要求很高的人死磕——你会一直被卡在验资那关","警惕让你先大额投入再谈推进的关系"],
+    "颜值":["别把目标锁定在颜值天花板型，那一档基本轮不到你优先挑","对方家庭极度看重外貌的，趁早止损"],
+    "年龄":["别在只接受特定年龄段的池子里空耗，那是纯浪费时间","警惕用年龄焦虑催你降低底线的人"],
+    "身形":["别在意外貌优先型的对象上耗太久，你的胜场不在这","线下见面比照片更吃亏的，提前准备话术"],
+    "学历":["别硬够学历门槛很高的人群，被筛掉的概率远大于成","别在学历上撒谎，这是最容易被戳穿的雷"],
+    "家境":["别找家里对儿媳/女婿家底有硬性要求的，这一关你过不去就别硬闯","门第差距过大的，婚后话语权会一直被动"],
+    "性格":["别找情绪需求特别高又不会给反馈的人，你会被耗干","两个都冷的人凑一起，关系很难升温"],
+    "婚恋史":["别接受把婚史当原罪、反复拿来提的人，这不是能磨合的问题","急于让你掩盖婚史的，通常也不尊重你"],
+    "生活习惯":["别在非常看重生活纪律的对象面前硬撑，早暴露早止损"]
+  };
+  const avoidLines=[...new Set([weakest[0],sorted[1][0]].flatMap(n=>avoidMap[n]||[]))].slice(0,4);
+  // 专属编号：基于答案生成稳定哈希
+  const key=JSON.stringify(A);let h=0;for(let i=0;i<key.length;i++){h=(h*31+key.charCodeAt(i))|0;}
+  const serial=(Math.abs(h).toString().padStart(8,'0')).slice(0,8);
+  const tierColor=tier==='S+'?'#c9a227':tier==='S'?'#b8860b':tier==='A'?'#2f9e6e':tier==='B'?'#3a6ff0':'#8a8f98';
+  const date=new Date();const stamp=date.getFullYear()+'.'+String(date.getMonth()+1).padStart(2,'0')+'.'+String(date.getDate()).padStart(2,'0');
+
+  // ===== 模块1：九科深度诊断表 =====
+  const diagRows=subs.map(([n,v,w,chg])=>{
+    const d=diagOf(n,v);
+    return `<tr>
+      <td style="padding:9px 6px;border-bottom:1px solid #f0ebe6;font-weight:700;white-space:nowrap">${n}</td>
+      <td style="padding:9px 6px;border-bottom:1px solid #f0ebe6;text-align:center"><b style="color:${d.c};font-size:16px">${v.toFixed(1)}</b></td>
+      <td style="padding:9px 6px;border-bottom:1px solid #f0ebe6;text-align:center;color:#9aa0a8">${avg[n].toFixed(1)}</td>
+      <td style="padding:9px 6px;border-bottom:1px solid #f0ebe6;text-align:center;color:#9aa0a8">${Math.round(w*100)}%</td>
+      <td style="padding:9px 6px;border-bottom:1px solid #f0ebe6"><span style="color:${d.c};font-weight:700;font-size:12.5px">${d.t}</span><br><span style="color:#8a9099;font-size:11.5px;line-height:1.5">${d.txt}</span></td>
+    </tr>`;
+  }).join('');
+
+  // ===== 模块2：三个月行动清单 =====
+  const act=ACTION[topFix[0]]||ACTION["经济"];
+  const actionHTML=act.map((x,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #eee">
+    <span style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center">${['1','2','3'][i]}</span>
+    <span style="font-size:13.5px;line-height:1.75;color:#4a5058">${x}</span></div>`).join('');
+
+  // ===== 模块3：关系能力交叉诊断（复用全局诊断规则，输出组合结论）=====
+  const vLifeDiag=buildCrossDiag(A,true), vRelDiag=buildCrossDiag(A,false);
+  const vipDiagCard=(arr)=>arr.map((x,i)=>`<div style="padding:${i?11:2}px 0${i<arr.length-1?';border-bottom:1px dashed #eee':''}">
+    <div style="font-size:13.5px;font-weight:700;color:${x.lv===2?'#d93025':x.lv===1?'#c9803d':x.lv===-1?'#1f9d55':'#3d434b'}">${x.lv===2?'⚠️':x.lv===1?'💡':x.lv===-1?'✅':'🔀'} ${x.t}</div>
+    <div style="font-size:13px;line-height:1.85;color:#5a616b;margin-top:5px">${x.d}</div>
+  </div>`).join('');
+  const relModuleHTML=`
+    <div class="sec-title">🧩 五、关系能力交叉诊断</div>
+    <div class="card">
+      <div style="font-size:12.5px;color:var(--dim);line-height:1.7;margin-bottom:10px">不看你选了什么，看你的选择「组合起来」会怎样。以下每条都是两道题以上交叉得出的结论。前面五章测「你值多少分」，这里测「你能不能把日子过好」。</div>
+      <div style="font-size:12.5px;font-weight:700;color:#3d434b;margin:6px 0 4px">🌿 生活方式组</div>
+      ${vipDiagCard(vLifeDiag)}
+      <div style="font-size:12.5px;font-weight:700;color:#3d434b;margin:14px 0 4px">🛠️ 关系能力组</div>
+      ${vipDiagCard(vRelDiag)}
+      <div style="margin-top:12px;background:#faf7f4;border-left:3px solid var(--gold);padding:10px 13px;border-radius:0 8px 8px 0;font-size:13px;line-height:1.8;color:#4a4440">
+        <b style="color:var(--gold)">关系能力小结：</b>你的市场价值由九科决定，但婚姻质量由这几组交叉关系决定。分数高的人未必过得好——能发现自己的组合风险并动手改，才是真正稀缺的能力。
+      </div>
+    </div>`;
+
+  // ===== 模块4/5 组装 =====
+  return `
+  <div class="vip-only">
+    <div class="vip-banner">
+      <div class="vip-crown">👑</div>
+      <div>
+        <div class="vip-banner-t">尊享深度解读</div>
+        <div class="vip-banner-s">以下内容为尊享版专属 · 基于你的 9 科数据逐项生成</div>
+      </div>
+    </div>
+
+    <div class="sec-title">📊 一、九科深度诊断</div>
+    <div class="card" style="padding:12px 14px">
+      <div style="font-size:12.5px;color:var(--dim);line-height:1.7;margin-bottom:8px">每一科都和「市场平均水位」对照。权重一列告诉你：这一科在算法里到底值多少钱——同样的分数，权重高的科目对总分影响更大。</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;color:#4a5058">
+        <thead><tr style="background:#faf7f4;color:#8a7a5f;font-size:12px">
+          <th style="padding:8px 6px;text-align:left">科目</th><th style="padding:8px 6px">你的分</th><th style="padding:8px 6px">市场均值</th><th style="padding:8px 6px">权重</th><th style="padding:8px 6px;text-align:left">诊断</th>
+        </tr></thead>
+        <tbody>${diagRows}</tbody>
+      </table>
+      <div style="margin-top:12px;background:#faf7f4;border-left:3px solid var(--gold);padding:10px 13px;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.8;color:#4a4440">
+        <b style="color:var(--gold)">一句话看穿你的结构：</b>你的招牌是「${strongest[0]}」（${strongest[1].toFixed(1)} 分），拖后腿的是「${weakest[0]}」（${weakest[1].toFixed(1)} 分）。市场永远用长板吸引人、用短板筛掉人——<b>放大${strongest[0]}，处理${weakest[0]}</b>，这是你接下来最该做的两件事。
+      </div>
+    </div>
+
+    <div class="sec-title">🎯 二、未来 3 个月行动清单</div>
+    <div class="card">
+      <div style="font-size:12.5px;color:var(--dim);margin-bottom:6px;line-height:1.7">在所有「能改」的科目里，<b style="color:var(--gold)">「${topFix[0]}」</b>现在最低（${topFix[1].toFixed(1)} 分），提升它的性价比最高。这三件事，三个月内做：</div>
+      ${actionHTML}
+      <div style="font-size:12px;color:#b3b9c2;margin-top:10px;line-height:1.7">注：不可改的科目（年龄/家境/婚史）不建议花精力纠结，把能改的科目做到位，总分一样能往上走。</div>
+    </div>
+
+    <div class="sec-title">💬 三、相亲实战话术卡</div>
+    <div class="card">
+      <div class="vip-talk">
+        <div class="vip-talk-h"><span class="tag g">开场</span> 红娘/第一次见面怎么介绍自己</div>
+        <div class="vip-talk-b">「我这边${good[0]}和${good[1]}都还拿得出手，人踏实、是认真想找个合适的。不求多完美，就希望两个人聊得来、能一起把日子过顺。」</div>
+      </div>
+      <div class="vip-talk">
+        <div class="vip-talk-h"><span class="tag b">亮点</span> 被问到优势时怎么接</div>
+        <div class="vip-talk-b">重点讲「${good[0]}」和「${good[1]}」——用具体事例带一句，比干巴巴报条件有用十倍。红娘口径里，能讲故事的简历永远排在只会列清单的前面。</div>
+      </div>
+      <div class="vip-talk">
+        <div class="vip-talk-h"><span class="tag r">短板</span> 被戳到「${bad}」时怎么答</div>
+        <div class="vip-talk-b">${weaknessLine}。<b>关键动作：承认 + 你正在改的动作</b>。比如「这块我确实一般，不过我已经在……」，比硬辩解得体得多。</div>
+      </div>
+    </div>
+
+    <div class="sec-title">🚫 四、避坑指南</div>
+    <div class="card">
+      <div style="font-size:12.5px;color:var(--dim);margin-bottom:10px;line-height:1.7">根据你的短板结构，下面这几类情况建议直接绕开——不是贬低谁，是帮你省下注定没结果的时间。</div>
+      ${avoidLines.map(x=>`<div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;font-size:13.5px;line-height:1.7;color:#4a5058"><span style="color:#d93025;font-weight:900">✕</span><span>${x}</span></div>`).join('')}
+    </div>
+
+    ${relModuleHTML}
+
+    <div class="sec-title">🏅 六、你的专属鉴定证书</div>
+    <div class="cert" style="--cert:${tierColor}">
+      <div class="cert-inner">
+        <div class="cert-top">WUYOUYUPIN · RELATIONSHIP VALUE INSTITUTE</div>
+        <div class="cert-title">婚恋市场价值鉴定证书</div>
+        <div class="cert-sub">CERTIFICATE OF MARKET VALUE</div>
+        <div class="cert-score">${Math.round(S.total)}<span> / 100</span></div>
+        <div class="cert-tier">${tier} 级 · ${esc(tierName)}</div>
+        <div class="cert-lines">
+          <div><span>鉴定编号</span><b>${serial}</b></div>
+          <div><span>鉴定对象</span><b>${M?'先生':'女士'}</b></div>
+          <div><span>综合评级</span><b>${tier}</b></div>
+          <div><span>签发日期</span><b>${stamp}</b></div>
+        </div>
+        <div class="cert-seal">鉴<br>定<br>专<br>用</div>
+        <div class="cert-foot">本证书由「万物有品」出具 · 纯娱乐推演，仅供自娱</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// 判词排版：按句分行，引号关键词加粗标色
+function fmtJudge(t){
+  return String(t).split('。').map(s=>s.trim()).filter(Boolean)
+    .map(s=>s.replace(/「([^」]+)」/g,'「<b style="color:var(--gold)">$1</b>」')+'。')
+    .join('<br>');
+}
+function renderResult(){
+  const S=computeScores();
+  usedPTxt.clear();usedJobs.clear();
+  const P=pickTypes(S).map(x=>makeProfile(x.type,S,x.slot));
+  result={S,P,cur:1}; // 默认显示「同频」（门当户对、最可能成的一档），而非上限
+  drawResult();
+}
+function drawResult(){
+  const {S,P}=result; const p=P[result.cur];
+  const [tier,tierName,tierDesc]=tierOf(S.total,S,A);
+  // 六维形状定位：把雷达图翻译成一句人话
+  const rd=[["颜值",S.looks],["学历",S.edu],["经济",S.econ],["家庭",S.family],["年龄",S.age],["性格",S.emotion]].map(([n,v])=>[n,Math.max(0,Math.min(10,v))]);
+  const rdMax=[...rd].sort((a,b)=>b[1]-a[1]), lo=rdMax[5][1], hi=rdMax[0][1];
+  let shapeTag,shapeNote;
+  if(lo>=7){ shapeTag="六边形战士"; shapeNote="六个维度全部在线，这个形状在市场里很稀缺"; }
+  else if(hi-lo>=3.5){ shapeTag="长板突出型"; shapeNote=`强在「${rdMax[0][0]}」「${rdMax[1][0]}」，弱在「${rdMax[5][0]}」。市场的玩法就是用长板成交，别在短板上恋战`; }
+  else if(lo<=4){ shapeTag="带伤上场型"; shapeNote=`「${rdMax[5][0]}」是明显短板，会被一部分同档对象直接 pass，匹配前先想清楚怎么答`; }
+  else { shapeTag="均衡普通型"; shapeNote="没有明显短板，也没有杀手锏，属于「可以处」但不会被主动追的段位"; }
+  const pct=Math.min(97,Math.max(2,Math.round((S.total-32)*1.9)));
+  const pctNote = tier==='S+'?"（柜台级。全市场同性别前 1%，媒婆拿你镇店）"
+    : tier==='S'?"（市场前排，媒婆重点池）"
+    : tier==='A'?"（市场前排，被主动搭话的段位）"
+    : tier==='B'?"（中上游，够得着主流市场）"
+    : tier==='C'?"（中游偏后。和你同档的人最多，但主动权不在你手里）"
+    : "（说难听点：排在市场后半段，简历递出去多半石沉大海）";
+  const dimsArr=[["身形",S.height,S.w.height],["颜值",S.looks,S.w.looks],["年龄",S.age,S.w.age],["学历",S.edu,S.w.edu],["经济",S.econ,S.w.econ],["家庭",S.family,S.w.family],["性格情绪",S.emotion,S.w.emotion]];
+  const weakArr=[...dimsArr].sort((a,b)=>a[1]-b[1]).slice(0,2);
+  const weak=weakArr[0];
+  const strongOne=[...dimsArr].sort((a,b)=>b[1]-a[1])[0];
+  const HARD=new Set(["身形","年龄"]);
+  const rank=100-pct;
+  // 市场判词（分块排版：判词 / 预警 / 认证各自独立成卡，扫读体验优先）
+  const judgeBlocks=[];
+  // 市场判词正文已上移到分数环正下方（hero），此处只保留附加块，不再重复
+  if(S.prodigy) judgeBlocks.unshift({ic:"🌟",tt:"青年才俊档",rd:0,txt:"年轻、顶级学历、高收入三样齐了。这是市场硬通货，家庭短板被你的个人条件部分对冲；家境会被问，但不是决定项。"});
+  if(A.edu>=4&&S.emotion<6) judgeBlocks.push({ic:"📎",tt:"附加条",rd:0,txt:"学历天花板有个反面。市场会传你「甲方心态」，要人哄着聊、捧着聊；条件越硬，性格短板越显眼。"});
+  // 苛刻要求交叉判词（相对化 2.0）：身份类基本盘豁免；资源类超档只做池子提示，不再扣分
+  const pkN=pickNames();
+  const pickNamesUsed=(A.pickyList||[]).map(i=>pkN[i]).filter(Boolean);
+  const hardN2=pickyHardN();
+  const overN2=pickyOver(S.total,hardN2);
+  if(overN2>=2) judgeBlocks.push({ic:"💡",tt:"池子提醒",rd:0,txt:`你卡了 ${A.picky||0} 条硬性要求。按你这个分数档，${pickyAllow(S.total)} 条以内最顺——自己条件够得着的要求都合理，只是每多一条池子缩一圈，属正常筛选，缘分来得慢一点而已。`});
+  else if(overN2===1) judgeBlocks.push({ic:"💡",tt:"小提醒",rd:0,txt:`硬性要求比你档位常规的多一条。不是不行——自己够得着的都叫筛选，只是池子会缩一圈，多给市场一点时间。`});
+  else if(hardN2>=3||(A.picky||0)>=3&&overN2===0) judgeBlocks.push({ic:"✅",tt:"门当户对认证",rd:0,txt:`你卡了 ${A.picky||0} 条硬性要求（${pickNamesUsed.join("、")}）。以你的综合分这不算苛刻——条件到位的人卡条件，市场认，这叫精准筛选。`});
+  if(A.expect===0&&S.total<55) judgeBlocks.unshift({ic:"⚠️",tt:"预期校准",rd:1,txt:`综合分 ${S.total}，却要求对象条件高很多。既要又要，这是连麦间最常见的翻车人设。把预期落回自己档位，成交率立刻翻倍。`});
+  // 情绪索取型戳穿：高情绪索取（上头/恋爱脑/家务甩锅）叠加不高情绪分
+  const needy=(A.temper===3?1:0)+(A.lovebrain===2?1:0)+(A.housework===3?1:0);
+  if(needy>=2) judgeBlocks.push({ic:"🧨",tt:"情绪索取预警",rd:1,txt:"吵架上头 / 恋爱脑浓度高 / 想让人多分担。这三条占两条以上，媒婆会直说：你找的不是对象，是情绪保姆。画像里的「情绪价值型」是给你踩刹车的，不是惯着你的。"});
+  // 婚配不对称（男底层市场）：体制内女不进光棍档的池子
+  if(A.gender===0&&S.econ<6.2&&A.asset<3&&![3,5].includes(A.job)) judgeBlocks.push({ic:"⚖️",tt:"市场不对称现实",rd:1,txt:"女性条件普通仍有性别红利兜底，男性没有。没钱没房+工作飘的组合，体制内女（县城市场最抢手的资源）不会进你的匹配池。给你的都是同档现实盘，想往上够，先把收入和房子其中一个立起来。"});
+  // 帅气公务员金句（熬夜说媒「帅气公务员无敌论」）
+  if(S.M&&A.job===5&&A.height>=3&&A.looks>=4&&(A.looks>=5||A.asset>=4)) judgeBlocks.push({ic:"🏆",tt:"熬夜式点评",rd:0,txt:"身高够、编制在、脸能打。帅气公务员在相亲市场属于硬通货，你是「被挑」的那一方，不是「挑人」。别端着，窗口期比你想象中短。"});
+  // 稀有组合（正面认证）
+  if(S.M&&A.job===5&&A.height>=3&&A.asset>=3) judgeBlocks.push({ic:"💎",tt:"稀有组合认证",rd:0,txt:"体制内 + 身高 + 资产三件套。向上社交属性拉满，你属于「挑人」的那一方，别把时间耗在无效局。"});
+  // 二维象限：条件 × 性格情绪 → 四型人设
+  const quadCond=S.total, quadEmo=S.emotion;
+  let quad,quadNote,quadPos;
+  if(quadCond>=68&&quadEmo>=6.8){quad="抢手型";quadNote="条件在线 + 性格在线的双高组合。你既被主动搭话，相处口碑也好——别在低质量相亲局里耗自己。";quadPos=0;}
+  else if(quadCond>=68){quad="甲方型";quadNote="条件过硬，情绪性格单科拖了后腿。「难伺候」的风评就是这么来的。条件让你有得挑，性格决定挑到的人留不留得住。";quadPos=1;}
+  else if(quadEmo>=6.8){quad="潜力合伙人型";quadNote="条件普通，但性格情绪是同档里的稀缺品。红娘最爱推这类：条件可以慢慢长，好相处的人可遇不可求。你的实际行情比分数显示的好。";quadPos=2;}
+  else{quad="承压型";quadNote="条件和性格都在市场均线下。这份简历递出去，靠的不是某一科，是「认真想过日子」这件事本身——它是真实存在的价值。";quadPos=3;}
+  // 红娘话术模拟：正面多说，硬伤一句带过——红娘口播的真实结构
+  const G=S.M?"他":"她";
+  const pitchGood=[["长相",S.looks,"长相端正耐看"],["年龄",S.age,"年龄正当时"],["身高身材",S.height,"个子高身材匀称"],["学历",S.edu,"学历拿得出手"],["工作收入",S.econ,"工作稳定收入不错"],["家庭条件",S.family,"家里条件不错"],["性格脾气",S.emotion,"性格脾气好"]].sort((a,b)=>b[2]-a[2]).slice(0,2).map(x=>x[2]);
+  const pitchBad=[["长相",S.looks],["年龄",S.age],["身高身材",S.height],["学历",S.edu],["工作收入",S.econ],["家庭条件",S.family],["性格脾气",S.emotion]].sort((a,b)=>a[1]-b[1])[0];
+  const pitchDisc=[];
+  if(pitchBad[1]<5)pitchDisc.push(pitchBad[0]==="长相"?"长相就是普通人水平":"稍微普通一点的是"+pitchBad[0]);
+  // 硬披露（弟弟/单亲/婚史/烟酒）置前：话术最多带两条，红娘电话先说硬信息再包装
+  if(A.sibs>=2&&A.sibsd>=2&&A.famA<=2)pitchDisc.unshift("家里有个弟弟");
+  if(A.sibs===1||A.sibs===3)pitchDisc.unshift("单亲家庭，但家里人明事理");
+  if(A.marital!==0)pitchDisc.unshift(A.marital===2?"之前有过一段婚姻，还带着孩子":"之前有过一段婚姻，没有孩子");
+  if(A.vices===2)pitchDisc.unshift("烟酒抽得有点多");
+  const pitch=`「我这边有个${G}，条件挺好的：${pitchGood[0]}，${pitchGood[1]}。${pitchDisc.length?pitchDisc.slice(0,2).map(x=>x+"。").join(""):""}人我看过了，踏实，是认真找对象的。你有兴趣的话，这周末就能安排见面。」`;
+  // 生活方式四题（生育观 / 消费观 / 周末状态 / 异性边界）：筛选项，不直接计入综合分
+  // 调用全局交叉诊断引擎（与尊享版深度报告共用同一套规则）
+  const lifeDiag=buildCrossDiag(A,true), relDiag=buildCrossDiag(A,false);
+  const diagCard=(arr)=>arr.map((x,i)=>`<div style="padding:${i?11:2}px 0${i<arr.length-1?';border-bottom:1px dashed #eee':''}">
+    <div style="font-size:13.5px;font-weight:700;color:${x.lv===2?'#d93025':x.lv===1?'#c9803d':x.lv===-1?'#1f9d55':'#3d434b'}">${x.lv===2?'⚠️':x.lv===1?'💡':x.lv===-1?'✅':'🔀'} ${x.t}</div>
+    <div style="font-size:13px;line-height:1.85;color:#5a616b;margin-top:5px">${x.d}</div>
+  </div>`).join('');
+  const diag = weak[1]<4.2
+    ? `最大的短板是「${weak[0]}」（${weak[1].toFixed(1)} 分）${HARD.has(weak[0])?"。这一项属于市场的客观条件，谁都改不了，也不必反复纠结——看盘的人最终看的是整份简历":"。这一项比其他科低一截，是简历里最显眼的一行，但它在，不代表其他科白好"}。第二名短板是「${weakArr[1][0]}」（${weakArr[1][1].toFixed(1)} 分）。`
+    : weak[1]<5
+    ? `你的最低单科是「${weak[0]}」（${weak[1].toFixed(1)} 分），处于正常区间里偏低的一段，不用慌。整份简历的结构没有大问题。`
+    : `各科都拿得出手：最低的「${weak[0]}」也有 ${weak[1].toFixed(1)} 分${weak[0]==="颜值"?"——普通人里顺眼的水平，这叫耐看型，不算缺点":""}。整份简历挑不出毛病，市场上你挑人的余地比你想的大。`;
+  const weakLabel = weak[1]>=5 ? "最低单科" : "最短板";
+  const redLines=[["颜值",S.looks],["年龄",S.age],["身形",S.height],["学历",S.edu],["经济",S.econ],["家庭",S.family],["性格情绪",S.emotion],["婚恋史",S.marital],["生活习惯",S.moat]].filter(([k,v])=>v<4).map(x=>x[0]);
+  const tierGroup = tier==='S+'||tier==='S' ? "市场稀缺标的" : tier==='A' ? "市场优选池" : tier==='B' ? "市场主流选手" : tier==='C' ? "市场务实盘" : "市场承压盘";
+  const ringCol = tier==='S+'?'#a8862a':tier==='S'?'#c9a227':tier==='A'?'#1f9d55':tier==='B'?'#3a6ff0':tier==='C'?'#c9803d':'#b06a2c';
+  const ringC = 2*Math.PI*70;
+  app.innerHTML=`
+  <div class="hero${S.total>=85?' gold':S.total>=75?' fine':''}">
+    <div class="hero-pill">${tierGroup}</div>
+    <div class="verdict">${tierName}</div>
+    <div class="ring-wrap">
+      <svg width="158" height="158" viewBox="0 0 158 158">
+        <circle class="ring-track" cx="79" cy="79" r="70" stroke-width="11"/>
+        <circle id="ringVal" class="ring-val" cx="79" cy="79" r="70" stroke-width="11"
+          stroke="${ringCol}" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${ringC.toFixed(1)}"/>
+      </svg>
+      <div class="ring-center"><div class="num" id="scoreNum">0</div><div class="cap">综合得分</div></div>
+    </div>
+    <div class="vsub">${fmtJudge(tierDesc)}</div>
+    <div class="ruler"><span class="rl">市场后半段</span><div class="rlbar"><i style="left:${pct}%"></i></div><span class="rl">市场前排</span></div>
+    <div class="tagline">超越相亲市场约 <b style="color:var(--gold)">${pct}%</b>，同性别 100 人里排第 <b style="color:var(--gold)">${rank}</b> 位<br><span style="font-size:12.5px">${pctNote}</span></div>
+  </div>
+  <div class="sumcard">
+    <div class="sumit"><div class="sk">最强单科</div><div class="sv">${strongOne[0]} <b>${strongOne[1].toFixed(1)}</b></div></div>
+    <div class="sumit"><div class="sk">${weakLabel}</div><div class="sv">${weak[0]} <b>${weak[1].toFixed(1)}</b></div></div>
+    <div class="sumit"><div class="sk">超越同场</div><div class="sv"><b>${pct}%</b></div></div>
+    <div class="sumit"><div class="sk">最高契合</div><div class="sv"><b>${Math.max(...P.map(x=>x.fit))}</b></div></div>
+  </div>
+  ${judgeBlocks.map(b=>`<div class="${b.rd?'risk':'judge'}" style="margin-top:12px"><b>${b.ic} ${b.tt}</b><br>${fmtJudge(b.txt)}</div>`).join('')}
+  <div class="sec-title">📊 单科分行情</div>
+  <div class="card">
+    ${(()=>{const BARC={"颜值":"#d95d6c","年龄":"#d9982f","身形":"#5b9bd5","学历":"#7a6ad8","经济":"#2f9e6e","家境":"#c9803d","性格情绪":"#d86aa0","婚恋史":"#8a8f99","生活习惯":"#4aa5a2"};
+    // 市场全体基准线（全人群单科中位水位，口径来自博主评分体系的普通盘定位）
+    const MAVG={"颜值":4.8,"年龄":6.2,"身形":6.2,"学历":6,"经济":5.5,"家境":5.5,"性格情绪":6.8,"婚恋史":8.2,"生活习惯":7.2};
+    return [["颜值",S.looks],["年龄",S.age],["身形",S.height],["学历",S.edu],["经济",S.econ],["家境",S.family],["性格情绪",S.emotion],["婚恋史",S.marital],["生活习惯",S.moat]]
+    .map(([k,v])=>{const c=BARC[k]||"#8a8f99";const av=MAVG[k]||5;
+    const above=v>=av;
+    return `<div class="row"${v<4?' style="color:#d93025"':''}><span class="k">${k}${v<4?' ⚠️':''}${above?' <span style="color:#1f9d55;font-size:11px">▲ 高于行情</span>':' <span style="color:#c98a2b;font-size:11px">▽ 低于行情</span>'}</span><span><span class="stars">${stars(v)}</span> <span class="v">${(Math.round(v*10)/10).toFixed(1)}</span></span></div><div class="mini subj" data-w="${Math.min(100,Math.max(4,v*10))}"><i class="${v<4?'bad':''}" style="background-image:${v<4?'':'linear-gradient(90deg,'+c+'88,'+c+')'}"></i></div>`;}).join('');})()}
+    <div style="font-size:12px;color:#b3b9c2;margin-top:10px;line-height:1.7">彩色长条涂得越长，这一科在市场里越占优势；▲▽ 标注是和「市场全体平均水位」比的结果。<span style="color:#d93025">⚠ 是红线，会被一部分同档对象直接 pass。</span></div>
+    ${redLines.length?`<div class="risk">红线科目：${redLines.join('、')}。这些是单科一票否决项，综合分再高，单科不及格也考不进有些人的池子。</div>`:''}
+    ${A.vices===2?`<div class="risk">护城河告急：烟酒赌类习惯属于估值漏水，其他单科再好也会被打折看。</div>`:''}
+  </div>
+  <div class="sec-title">${weak[1]>=5?'✨ 各科点评':'🔍 最短板诊断'}</div>
+  <div class="judge">${diag}</div>
+  <div class="sec-title">🌿 生活方式与边界 · 交叉诊断</div>
+  <div class="card">
+    <div style="font-size:12px;color:#b3b9c2;margin-bottom:4px;line-height:1.7">不看你选了什么，看你的选择「组合起来」会怎样。以下每条都是两道题以上交叉得出的结论。</div>
+    ${diagCard(lifeDiag)}
+  </div>
+  <div class="sec-title">🛠️ 关系能力 · 交叉诊断</div>
+  <div class="card">
+    <div style="font-size:12px;color:#b3b9c2;margin-bottom:4px;line-height:1.7">依恋 × 冲突 × 动机 × 财务观，两两碰撞才看得出的风险与优势。前面测「你值多少分」，这里测「你能不能把日子过好」。</div>
+    ${diagCard(relDiag)}
+  </div>
+  <div class="sec-title">💞 择偶区间画像</div>
+  <div class="seg">
+    ${P.map((x,i)=>`<button class="${i===result.cur?'on':''}" onclick="result.cur=${i};drawResult()"><i class="dot" style="background:${['#b8860b','#1f9d55','#3a6ff0'][i]}"></i>${x.slot}<br><span style="font-size:11px;opacity:.75">${x.sh} · 契合 ${x.fit}</span></button>`).join('')}
+  </div>
+  <div class="card" style="border-top:3px solid ${['#b8860b','#1f9d55','#3a6ff0'][result.cur]}">
+    <div class="pname">${["🎯","🤝","🛡️"][result.cur]} ${p.name2}</div>
+    <div class="pmeta">${p.slot} · 综合档位约 ${Math.round(result.S.total)} 分档 · 契合度 <b style="color:${['#b8860b','#1f9d55','#3a6ff0'][result.cur]}">${p.fit}</b> 分</div>
+    <div class="mini" style="margin:8px 0 2px"><i style="width:${Math.min(100,p.fit)}%;background:linear-gradient(90deg,${['#b8860b','#1f9d55','#3a6ff0'][result.cur]}88,${['#b8860b','#1f9d55','#3a6ff0'][result.cur]})"></i></div></div>
+    <div class="fit" style="margin-top:10px"><div class="desc">${p.succ.replace(/<b[^>]*>|<\/b>/g,'')}</div></div>
+    <div style="margin-top:8px">
+      <div class="grid2">
+        <div class="fld"><div class="k">年龄区间</div><div class="v">${p.age}</div></div>
+        <div class="fld"><div class="k">身高 / 体重</div><div class="v">${p.height}，${p.weight}</div></div>
+        <div class="fld"><div class="k">外貌形象</div><div class="v">${p.looks} 分 · ${looksLabel(p.looks)}</div></div>
+        <div class="fld"><div class="k">学历要求</div><div class="v">${p.edu}</div></div>
+        <div class="fld"><div class="k">职业方向</div><div class="v">${p.job}</div></div>
+        <div class="fld"><div class="k">收入参考</div><div class="v">${p.income}</div></div>
+        <div class="fld"><div class="k">城市</div><div class="v">${cityTextOf()}</div></div>
+        <div class="fld"><div class="k">婚史</div><div class="v">${p.pMarital}</div></div>
+        <div class="fld"><div class="k">兄弟姐妹</div><div class="v">${p.pSibs}</div></div>
+      </div>
+      <div class="fld"><div class="k">资产 / 房产</div><div class="v">${p.asset}</div></div>
+      <div class="fld"><div class="k">家庭出身背景</div><div class="v">${p.fam}，家庭资产 ${p.famA}</div></div>
+      <div class="fld"><div class="k">性格底色</div><div class="v">${p.pTxt}</div></div>
+    </div>
+    <div class="judge">${fmtJudge(p.judge)}</div>
+    <div class="risk">${fmtJudge(p.risk)}</div>
+  </div>
+  <div class="sec-title">🧭 你 vs TA 六维对照</div>
+  <div class="card">
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:2px">
+      <span style="border:1.5px solid #d8dce2;color:#4a5058;font-size:13.5px;font-weight:700;border-radius:6px;padding:3px 12px;background:#fff;letter-spacing:1px;white-space:nowrap">${shapeTag}</span>
+      <span style="font-size:13.5px;color:#59606b;line-height:1.7">${shapeNote}</span>
+    </div>
+    <canvas id="radar" width="440" height="410"></canvas>
+  </div>
+  <div class="sec-title">📍 你的市场人设象限</div>
+  <div class="card">
+    <div class="qgrid">
+      ${[["潜力合伙人型","条件普通 · 情绪在线",2],["抢手型","条件在线 · 情绪在线",0],["承压型","条件普通 · 情绪普通",3],["甲方型","条件在线 · 情绪普通",1]]
+        .map(([n,s,pos])=>`<div class="qcell${quadPos===pos?' on':''}"><div class="qn">${n}</div><div class="qs">${s}</div>${quadPos===pos?'<div class="qyou">你在这里</div>':''}</div>`).join('')}
+    </div>
+    <div style="font-size:14px;color:#4a5058;line-height:1.85;margin-top:12px"><b style="color:var(--gold)">${quad}</b>：${quadNote}</div>
+  </div>
+  <div class="sec-title">📞 红娘话术模拟</div>
+  <div class="card">
+    <div style="font-size:12.5px;color:var(--dim);margin-bottom:8px">如果红娘拿你的简历向外推，${S.M?"她":"他"}在电话里大概会这么说——</div>
+    <div style="background:#faf7f4;border:1px solid #eee4dc;border-radius:10px;padding:13px 15px;font-size:14.5px;line-height:1.9;color:#4a4440">${pitch}</div>
+    <div style="font-size:12px;color:#b3b9c2;margin-top:8px;line-height:1.7">正面的她会多说两句，短板她一句带过——这就是红娘话术的真实结构：没有坏简历，只有没放对位置的简历。</div>
+  </div>
+  ${vipDeepHTML(S,A,tier,tierName)}
+  <button class="btn" onclick="copyReport()">📋 复制我的报告文案（发给朋友）</button>
+  <button class="btn ghost" onclick="renderStart()">🔄 重新测一遍</button>
+  <p class="disc">备注：这份报告是「公域定价」（陌生市场），你在熟人圈的实际行情通常高一档；你的对手是同性不是异性。纯娱乐推演，不构成任何建议 · 分是游戏，人是真的</p>`;
+  const ctx=document.getElementById('radar').getContext('2d');
+  // 顶配款（85+）：hero 撒金色礼花；良好款（75+）：星星光斑缓慢闪烁
+  if(typeof document.createElement==='function'){
+    const heroCls=S.total>=85?'.hero.gold':S.total>=75?'.hero.fine':null;
+    const hero=heroCls?document.querySelector(heroCls):null;
+    if(hero){
+      if(S.total>=85){
+        const cols=['#c9a227','#e0b13e','#d95d6c','#5b9bd5','#2f9e6e','#d86aa0'];
+        for(let i=0;i<26;i++){
+          const c=document.createElement('span');
+          c.className='confetti'+(Math.random()<0.4?' circ':'');
+          c.style.left=(Math.random()*100).toFixed(1)+'%';
+          c.style.background=cols[i%cols.length];
+          c.style.animationDelay=(Math.random()*2.6).toFixed(2)+'s';
+          c.style.animationDuration=(2.4+Math.random()*1.6).toFixed(2)+'s';
+          hero.appendChild(c);
+        }
+      }else{
+        const stars=['✦','✧','✨','✦','✧','✨','✦'];
+        for(let i=0;i<stars.length;i++){
+          const c=document.createElement('span');
+          c.className='sparkle';
+          c.textContent=stars[i];
+          c.style.left=(8+i*13+Math.random()*6).toFixed(1)+'%';
+          c.style.top=(6+Math.random()*72).toFixed(1)+'%';
+          c.style.fontSize=(11+Math.random()*7).toFixed(0)+'px';
+          c.style.color=i%3===2?'#c9a227':'#2f9e6e';
+          c.style.animationDelay=(Math.random()*2.4).toFixed(2)+'s';
+          hero.appendChild(c);
+        }
+      }
+    }
+  }
+  // 单科长条依次生长动画（错峰揭晓，配合分数环滚动）
+  const bars=document.querySelectorAll('.mini.subj');
+  if(typeof requestAnimationFrame==='function'){
+    bars.forEach((el,i)=>{setTimeout(()=>{const ii=el.querySelector('i');if(ii)ii.style.width=el.dataset.w+'%';},350+i*80);});
+  }else bars.forEach(el=>{const ii=el.querySelector('i');if(ii)ii.style.width=el.dataset.w+'%';});
+  // 雷达图从中心展开动画（约 0.6s）
+  if(typeof requestAnimationFrame==='function'){
+    const t0=performance.now();
+    const anim=(ts)=>{const kk=Math.min(1,(ts-t0)/600);
+      radar(ctx,S,p,0.15+0.85*(0.5-0.5*Math.cos(Math.PI*kk)));
+      if(kk<1)requestAnimationFrame(anim);};
+    requestAnimationFrame(anim);
+  }else radar(ctx,S,p);
+  // 综合分滚动动画（从 0 滚到最终分，约 1 秒）
+  const scoreEl=document.getElementById('scoreNum');
+  const ringEl=document.getElementById('ringVal');
+  if(typeof requestAnimationFrame==='function'){
+    const t0=performance.now();
+    const step=(ts)=>{const k=Math.min(1,(ts-t0)/900);
+      const cur=S.total*(0.5-0.5*Math.cos(Math.PI*k));
+      scoreEl.textContent=Math.round(cur);
+      if(ringEl)ringEl.style.strokeDashoffset=(ringC*(1-cur/100)).toFixed(1);
+      if(k<1)requestAnimationFrame(step);else{scoreEl.textContent=Math.round(S.total);if(ringEl)ringEl.style.strokeDashoffset=(ringC*(1-S.total/100)).toFixed(1);}};
+    requestAnimationFrame(step);
+  }else{scoreEl.textContent=Math.round(S.total);if(ringEl)ringEl.style.strokeDashoffset=(ringC*(1-S.total/100)).toFixed(1);}
+}
+function copyReport(){
+  const {S,P}=result;
+  const [tier,tierName,tierDesc]=tierOf(S.total,S,A);
+  const pct=Math.min(99,Math.max(2,Math.round((S.total-32)*1.9)));
+  const dimsArr=[["颜值",S.looks],["年龄",S.age],["身形",S.height],["学历",S.edu],["经济",S.econ],["家庭",S.family],["性格情绪",S.emotion]];
+  const strong=dimsArr.reduce((a,b)=>b[1]>a[1]?b:a);
+  const weak=dimsArr.reduce((a,b)=>b[1]<a[1]?b:a);
+  const rank=100-Math.min(97,Math.max(2,Math.round((S.total-32)*1.9)));
+  const txt=[
+    "💒 婚恋市场价值评估所 · 我的报告",
+    "综合市场分："+S.total+"（"+tier+" 级 · "+tierName+"）",
+    "超越相亲市场约 "+pct+"% 的选手，同性别 100 人里约排第 "+rank+" 位（娱乐估算）",
+    "颜值单科："+S.looks+" 分 · "+looksLabel(S.looks),
+    "最强单科："+strong[0]+" ｜ "+(weak[1]>=5?"最低单科":"最短板")+"："+weak[0],
+    "",
+    "系统为我匹配的择偶区间画像：",
+    ...P.map((p,i)=>(i+1)+". ["+p.slot+"] "+p.name2+"（契合 "+p.fit+"）｜"+p.age+" · "+p.height+" · "+p.income+" · "+p.famA.split(" · ")[0]),
+    "",
+    "市场判词："+tierDesc,
+    "（娱乐测试，认真你就输了）"
+  ].join("\n");
+  const done=()=>toast("已复制，去粘贴给朋友吧 📋");
+  const fallback=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){toast('复制失败，请截图分享');}
+    document.body.removeChild(ta);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  }else fallback();
+}
+/* ============ 入口：先过访问码门禁，再进测试 ============ */
+(function(){
+  // 链接带 ?code=xxxx 时自动填码并尝试直通（发货时拼在链接里，买家点开即测）
+  const urlCode=new URLSearchParams(location.search).get('code');
+  if(urlCode&&gateUnlock(urlCode,true)){enterApp();return;}
+  if(gatePassed()){enterApp();return;}
+  renderGate(urlCode||"");
+})();
+/* ============ 结果页三槽左右滑动切换（移动端手势）============ */
+let tsX=0,tsY=0;
+app.addEventListener('touchstart',e=>{tsX=e.touches[0].clientX;tsY=e.touches[0].clientY;},{passive:true});
+app.addEventListener('touchend',e=>{
+  if(!result)return;
+  const dx=e.changedTouches[0].clientX-tsX, dy=e.changedTouches[0].clientY-tsY;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){
+    const d=dx<0?1:-1, n=result.cur+d;
+    if(n<0||n>2)return;
+    result.cur=n;drawResult();
+  }
+},{passive:true});
+</script>
+</body>
+</html>

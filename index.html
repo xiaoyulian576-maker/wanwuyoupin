@@ -212,7 +212,7 @@ function enterApp(){
   document.getElementById('app').style.display='';
   renderStart();
 }
-/* ============ 题库（26 题）============ */
+/* ============ 题库（36 题）============ */
 const Q = [
  {id:"gender",t:"你的性别是？",opts:[
    ["男","","男士请准备被压分验资 📋"],
@@ -287,6 +287,16 @@ const Q = [
    ["40-70 万","","重点班候选人"],
    ["70-150 万","","重点池常客"],
    ["150 万以上","","验资局直通，自付门票 💰"]]},
+ {id:"spend",t:"你的钱通常怎么花？",opts:[
+   ["能存就存，很少乱花","","储蓄型，经济单科小幅加分 💰"],
+   ["该花花，但有规划","","稳健派，市场最认这种花钱方式"],
+   ["月光族，赚多少花多少","","流量型，经济单科略扣分"],
+   ["喜欢就买，偶尔透支","","冲动型，经济单科和护城河都会被问"]]},
+ {id:"moneyManage",t:"婚后家庭财务，你倾向怎么管？",opts:[
+   ["共同账户，透明管理","","财务透明，信任成本最低"],
+   ["一方管钱，一方监督","","分工明确，前提是双方都认这套"],
+   ["各管各的，AA 制","","边界清晰，适合两个都独立的人"],
+   ["谁赚得多谁说了算","","这条最容易埋雷——钱不等于话语权"]]},
  {id:"asset",t:"你的资产与居住状态？",opts:[
    ["无房无车，租房或住父母房","（名下无房）","轻资产，验资时不算你的"],
    ["有车，名下无房","","固定资产待补"],
@@ -348,11 +358,22 @@ const Q = [
    ["未婚","","简历干净，初次上市 🆕"],
    ["离异未育","","二次上市，估值有折价但市场接受"],
    ["离异已育","","情况最复杂的一档，匹配逻辑会单独处理 ⚠️"]]},
+ {id:"marryWhy",t:"你想结婚，最主要的原因是？",opts:[
+   ["遇到对的人，水到渠成","","最健康的动机，婚姻起点就稳"],
+   ["想有个伴，不想一个人","","真实，但得先想清楚能不能自己待得住"],
+   ["家里催 / 到年龄了","","外界时钟，不是你的时钟，报告里会提醒"],
+   ["想搭伙过日子，分担风险","","务实派，把账算前面反而长久"]]},
  {id:"loveexp",t:"你的恋爱经历？",opts:[
    ["0-1 次","","节奏慢一点而已，遇到对的人不算晚"],
    ["2-3 次","","标准配置，谁看了都不亏"],
    ["4 次以上","","知道自己要什么，市场尊重这种清醒"],
    ["次数不多，但最长一段超 2 年","","长跑能力认证 ✅"]]},
+ {id:"kids",t:"关于生孩子，你的真实想法是？",opts:[
+   ["一定要生，最好两个","","传宗接代派，和大多数人同频"],
+   ["要一个就够了","","主流答案，池子最大"],
+   ["顺其自然，不刻意","","佛系派，关键看对方态度一致不一致"],
+   ["倾向丁克，不太想生","","小众但坚定，得找同频的人，别将就"],
+   ["坚决不生","","丁克到底，这条是硬筛选，早说早省时间"]]},
  {id:"personality",t:"聚会散场时你的状态是？",opts:[
    ["聊嗨了，不想走","","E 人能量场 🎤"],
    ["电量见底，想回家充会儿电","","I 人选手，电量有限 🔋"],
@@ -369,6 +390,16 @@ const Q = [
    F:[["嘴甜会捧场，氛围感在线","","供给充足，记得走心别变成营业"],
       ["安静稳定，用行动照顾人","","不作不闹很省心，浪漫感稍微欠一点"],
       ["情绪自给自足，各过各的","","独立省心，就是少了点联结感"]]}},
+ {id:"attach",t:"对象突然两天没回消息，你的第一反应是？",opts:[
+   ["相信对方在忙，该干嘛干嘛","","安全型依恋，关系里的稳定器 🧭"],
+   ["有点慌，反复看手机、想追问","","焦虑型，不是作，是安全感需要被反复确认"],
+   ["正好清静，各自待着挺好","","回避型，独立是真独立，亲密是真费劲"],
+   ["直接生气，觉得不被尊重","","焦虑带攻击性，这一科会被对象重点观察"]]},
+ {id:"repair",t:"吵完架，通常怎么收场？",opts:[
+   ["主动递台阶，把事说开","","冲突修复能力，婚姻市场硬通货 🥇"],
+   ["等对方先低头，谁先认谁输","","面子保住了，问题还悬着"],
+   ["冷几天，自然就过去了","","冷却可以，但记得事后把话摊开"],
+   ["翻旧账，越吵越大","","这一科是红线，报告里会重点说"]]},
  {id:"housework",t:"家务和做饭，你的分工观是？",opts:[
    ["我全包 / 大头我来","","家务满分，长期估值加分"],
    ["各做一半","","现代婚姻标准答案"],
@@ -383,6 +414,17 @@ const Q = [
    ["高一档","","常规操作"],
    ["和我相当","","务实，成交率高"],
    ["没要求，合得来就行","","清醒型选手 👏"]]},
+ {id:"hobby",t:"周末不用上班，你最可能干嘛？",opts:[
+   ["约朋友吃饭逛街看展","","社交能量型，另一半得陪得住"],
+   ["宅家追剧打游戏看书","","安静自洽型，能同频窝着就是加分"],
+   ["户外运动 / 徒步 / 健身","","阳光运动型，生活方式同好是隐藏加分项"],
+   ["搞点创作：拍照 / 写字 / 手作","","文艺细腻型，精神世界是你的长板"],
+   ["陪家人 / 带娃 / 做家务","","顾家型，婚姻里的稳定器"]]},
+ {id:"boundary",t:"有对象后，和异性的相处边界你怎么把握？",opts:[
+   ["主动保持距离，不给误会机会","","边界清晰，护城河加厚 🔒"],
+   ["正常来往，但会让对象知道","","透明派，市场接受度高"],
+   ["看情况，关系好就行","","边界模糊，这条会被重点问 ⚠️"],
+   ["不觉得需要刻意避嫌","","红线预警：这一科会被对象直接 pass"]]},
  {id:"picky",multi:true,t:"下面这些硬性要求，哪些是对象「必须满足」的？",list:[
    "身高达标（男 178+ / 女 165+）","颜值顺眼（6 分以上）","本科及以上","年入 20 万以上",
    "本地有房","工作稳定（编制 / 大厂）","未婚未育","父母能帮衬带娃"]},
@@ -544,7 +586,7 @@ function looksLabel(l){
 }
 function computeScores(){
   // 字段兜底：任何原因的跳题/缺答都给中性默认值，杜绝 undefined→NaN
-  const DEF={gender:0,age:1,height:2,weight:2,looks:3,edu:2,job:0,workint:1,income:2,asset:0,debt:0,city:1,htype:2,sibs:0,sibsd:0,parentJob:6,famA:1,family:2,marital:0,loveexp:1,personality:2,temper:0,eqstyle:1,housework:1,lovebrain:0,expect:2,picky:0,vices:0};
+  const DEF={gender:0,age:1,height:2,weight:2,looks:3,edu:2,job:0,workint:1,income:2,spend:1,moneyManage:0,asset:0,debt:0,city:1,htype:2,sibs:0,sibsd:0,parentJob:6,famA:1,family:2,marital:0,marryWhy:0,loveexp:1,kids:1,personality:2,temper:0,eqstyle:1,attach:0,repair:0,housework:1,lovebrain:0,expect:2,hobby:0,boundary:1,picky:0,vices:0};
   for(const k in DEF)if(A[k]===undefined||A[k]===null||Number.isNaN(A[k]))A[k]=DEF[k];
   if(!Array.isArray(A.pickyList))A.pickyList=[];
   const M=A.gender===0;
@@ -566,7 +608,8 @@ function computeScores(){
   const income=Math.min(10,incMap[A.income]+jobBonus);
   const asset=assetMapFn(A.asset); // 「和父母同住 / 父母备房」在映射里不给个人估值，防虚增
   const debtMod=[0.2,-0.4,-1.8][A.debt]; // 存钱题已删，财务纪律的区分度主要由负债承担
-  const econ=Math.max(2,(income+asset)/2+debtMod);
+  const spendMod=[0.3,0,-0.4,-0.8][A.spend]; // 消费观轻度修正：主流「有规划」=0，不动分布
+  const econ=Math.max(2,(income+asset)/2+debtMod+spendMod);
   const cityMap=[8,7,6,5,4];
   // 户籍类型：一线新一线的本地城市户口是硬通货（京房京户群口径），农村户籍明算不再暗扣
   const cityV=cityMap[A.city]+[1.2,0.3,0.3,-0.3,0][A.htype];
@@ -609,10 +652,15 @@ function computeScores(){
   // 情绪价值题是风格题（无标准答案），三档分数挤在一起；恋爱脑不进计分，只做匹配信号
   const eqstyle=(M?[7,7,6.5]:[7.5,7,6.5])[A.eqstyle];
   // 离异用户跳过恋爱经历题：情绪分权重相应重分配，不因「没答」吃亏
-  const emotion = A.marital!==0
+  let emotion = A.marital!==0
     ? temper*0.38+eqstyle*0.22+workint*0.24+housework*0.16
     : temper*0.32+eqstyle*0.20+workint*0.22+[5.5,7.5,6.5,8][A.loveexp]*0.14+housework*0.12;
-  const moat=[9,6.5,4][A.vices];
+  // 依恋类型 + 冲突修复轻度修正情绪单科：主流「安全型/主动修复」=0，不动分布
+  const attachMod=[0,-0.5,-0.6,-1][A.attach];
+  const repairMod=[0,-0.4,-0.5,-1.2][A.repair];
+  emotion=Math.max(2,Math.min(10,emotion+attachMod+repairMod));
+  const boundMod=[0.3,0,-0.8,-1.8][A.boundary]; // 异性边界轻度修正：主流「透明派」=0
+  const moat=Math.max(2,Math.min(9,[9,6.5,4][A.vices]+boundMod));
   // 女性身高权重高于男性（大超观点：婚姻市场里女性最受影响的单科其实是身高）
   const w = M?
     {econ:.25,family:.10,age:.10,height:.07,looks:.12,edu:.16,emotion:.10,marital:.05,moat:.05}:
@@ -647,9 +695,37 @@ function computeScores(){
 }
 function assetMapFn(i){return [3,4,3.5,5.5,7,8.5][i];} // 6档：无房 / 有车无房 / 父母房(不计个人) / 有房有贷 / 有房无贷 / 多套
 // 渐进真实估值：每答一题用「已答 + 未答默认占位」实算一次真实总分，行情随进度收敛到结果页分数
+
+/* ============ 交叉诊断引擎（全局）：不复述选项，只输出「组合起来才看得见」的结论 ============ */
+function buildCrossDiag(AA,isLife){
+  const PK=new Set(AA.pickyList||[]);
+  const D=[];
+  if(isLife){
+    if(AA.kids<=1&&AA.age>=4) D.push({lv:1,t:'生育时钟比你的计划走得快',d:'想生两个，但年龄已经过了最佳窗口。婚介口径很直白：这个年纪还坚持两个，介绍人会先把池子砍一半。要么调整数量预期，要么把相亲节奏提上来——别让计划停在纸面上。'});
+    if(AA.kids>=3&&PK.has(7)) D.push({lv:2,t:'自相矛盾：你倾向不生，却要求对方父母带娃',d:'硬性要求里勾了「父母能帮衬带娃」，但你自己是丁克/倾向不生。这条要求筛掉一大批人，换来的却是用不上的资源。删掉它，你的池子立刻大一圈。'});
+    if(AA.kids<=1&&AA.spend>=2) D.push({lv:1,t:'要孩子，但账上没给孩子留位置',d:'生育意愿强烈，消费却是月光/透支型。养孩子在城市里是长期刚性支出，这不是观点之争，是现金流问题。先把消费调成「有规划」，比多找十万块年收入更能改善你的处境。'});
+    if(AA.spend>=2&&AA.income<=1) D.push({lv:1,t:'赚钱和花钱两头漏',d:'年收入在底部区间，消费又是月光/透支，经济单科被两头压低。这不是运气不好，是账本没管住——也是这几题里你最该动手改的一条。'});
+    if(AA.hobby===0&&AA.personality===1) D.push({lv:0,t:'选择性社交，不是人设矛盾',d:'周末想约人，散场又想回家充电——这不是拧巴，是「挑人的社交」。你需要的是三五个能深聊的人，不是热闹场。找对象同理：别找天天组局的，你会被耗干。'});
+    if(AA.boundary>=2&&AA.lovebrain===2) D.push({lv:2,t:'边界松 + 恋爱脑，是关系里最贵的一组',d:'你对异性边界模糊，又在恋爱里完全上头。两个叠在一起，等于把方向盘交出去——对象一旦介意，你会既委屈又解释不清。'});
+    if(AA.boundary>=2&&AA.expect===0) D.push({lv:1,t:'宽于律己，严于律人',d:'你自己边界偏松，却要求对象条件高很多。市场是双向照镜子的：你在看对方条件，对方也在看你这一栏。'});
+    if(!D.length) D.push({lv:-1,t:'生活方式这一组，配得很自洽',d:'生育、消费、周末节奏、异性边界之间没有互相打架的地方。这种自洽不写在简历上，但相处起来最省事——你已经避开了大多数隐性雷区。'});
+  }else{
+    if(AA.attach>=1&&AA.repair>=2) D.push({lv:2,t:'依恋不安 + 冲突不修复，是婚姻里最耗能的组合',d:'你需要反复确认，吵完又没人递台阶，结果是同一件事反复吵、越吵越冷。这不是性格问题，是相处模式问题——而且能用一句话练出来：吵完先开口的人不是输了，是在给关系续费。'});
+    if(AA.attach===1&&AA.lovebrain===2) D.push({lv:2,t:'焦虑 + 恋爱脑，情绪需求会超载',d:'对象没回消息你会慌，恋爱又完全上头。这两条叠在一起，情绪供给几乎全押在对方身上——接得住是深情，接不住就是压垮。'});
+    if(AA.attach===2&&AA.repair>=2) D.push({lv:1,t:'双重撤退：你回避，对方也在等',d:'你需要空间，吵完又习惯冷处理。两个人都在等对方先开口，关系就在沉默里慢慢凉掉。你不需要变黏人，只需补一句「我现在需要缓一缓，不是不要你」。'});
+    if(AA.repair===3&&AA.temper===3) D.push({lv:2,t:'上头 + 翻旧账，是核弹级组合',d:'吵架时什么狠话都说，吵完还翻旧账——每次冲突都在清算历史。对象不会觉得你真性情，只会觉得「以后不能再吵了，一吵就是全套」。'});
+    if(AA.marryWhy===2&&AA.expect===0) D.push({lv:1,t:'被催着进场，眼睛却只往上看',d:'结婚动机是「家里催 / 到年龄」，择偶预期却要求对方高很多。这两条凑一起最容易高不成低不就——外界时钟催你快点，标准又不肯降。先把「为什么结」想清楚，预期自然会落回现实。'});
+    if(AA.moneyManage===3&&AA.spend>=2) D.push({lv:1,t:'财务观双标：规则对别人，不对自己',d:'你认同「谁赚得多谁说了算」，但自己消费偏松。真按这条规则，你在关系里的话语权会打折。规则可以立，但得先对自己成立。'});
+    if(AA.attach===0&&AA.repair<=1) D.push({lv:-1,t:'依恋和修复都在线，这是顶配组合',d:'你不制造不安，吵完也愿意先开口。条件决定谁进场，这个组合决定谁留下来——它是关系里最稀缺的护城河。'});
+    if(!D.length) D.push({lv:-1,t:'关系能力这一组，底子很稳',d:'你的依恋、冲突处理、结婚动机和财务观没有互相拖后腿。这种稳定不直接加分，但能让你的好条件真正兑现成好日子。'});
+  }
+  D.sort((a,b)=>b.lv-a.lv);
+  return D.slice(0,5);
+}
+
 function progressScore(){
   const backup={...A};
-  const DEF={gender:0,age:1,height:2,weight:2,looks:3,edu:2,job:0,workint:1,income:2,asset:0,debt:0,city:1,htype:2,sibs:0,sibsd:0,parentJob:6,famA:1,family:2,marital:0,loveexp:1,personality:2,temper:0,eqstyle:1,housework:1,lovebrain:0,expect:2,picky:0,vices:0};
+  const DEF={gender:0,age:1,height:2,weight:2,looks:3,edu:2,job:0,workint:1,income:2,spend:1,moneyManage:0,asset:0,debt:0,city:1,htype:2,sibs:0,sibsd:0,parentJob:6,famA:1,family:2,marital:0,marryWhy:0,loveexp:1,kids:1,personality:2,temper:0,eqstyle:1,attach:0,repair:0,housework:1,lovebrain:0,expect:2,hobby:0,boundary:1,picky:0,vices:0};
   for(const k in DEF)if(A[k]===undefined)A[k]=DEF[k];
   const S=computeScores();
   for(const k in A)if(backup[k]===undefined)delete A[k]; // 还原未答题，不污染答题状态
@@ -1281,6 +1357,13 @@ function drawResult(){
   if(A.marital!==0)pitchDisc.unshift(A.marital===2?"之前有过一段婚姻，还带着孩子":"之前有过一段婚姻，没有孩子");
   if(A.vices===2)pitchDisc.unshift("烟酒抽得有点多");
   const pitch=`「我这边有个${G}，条件挺好的：${pitchGood[0]}，${pitchGood[1]}。${pitchDisc.length?pitchDisc.slice(0,2).map(x=>x+"。").join(""):""}人我看过了，踏实，是认真找对象的。你有兴趣的话，这周末就能安排见面。」`;
+  // 生活方式四题（生育观 / 消费观 / 周末状态 / 异性边界）：筛选项，不直接计入综合分
+  // 调用全局交叉诊断引擎（与尊享版深度报告共用同一套规则）
+  const lifeDiag=buildCrossDiag(A,true), relDiag=buildCrossDiag(A,false);
+  const diagCard=(arr)=>arr.map((x,i)=>`<div style="padding:${i?11:2}px 0${i<arr.length-1?';border-bottom:1px dashed #eee':''}">
+    <div style="font-size:13.5px;font-weight:700;color:${x.lv===2?'#d93025':x.lv===1?'#c9803d':x.lv===-1?'#1f9d55':'#3d434b'}">${x.lv===2?'⚠️':x.lv===1?'💡':x.lv===-1?'✅':'🔀'} ${x.t}</div>
+    <div style="font-size:13px;line-height:1.85;color:#5a616b;margin-top:5px">${x.d}</div>
+  </div>`).join('');
   const diag = weak[1]<4.2
     ? `最大的短板是「${weak[0]}」（${weak[1].toFixed(1)} 分）${HARD.has(weak[0])?"。这一项属于市场的客观条件，谁都改不了，也不必反复纠结——看盘的人最终看的是整份简历":"。这一项比其他科低一截，是简历里最显眼的一行，但它在，不代表其他科白好"}。第二名短板是「${weakArr[1][0]}」（${weakArr[1][1].toFixed(1)} 分）。`
     : weak[1]<5
@@ -1329,6 +1412,16 @@ function drawResult(){
   </div>
   <div class="sec-title">${weak[1]>=5?'✨ 各科点评':'🔍 最短板诊断'}</div>
   <div class="judge">${diag}</div>
+  <div class="sec-title">🌿 生活方式与边界 · 交叉诊断</div>
+  <div class="card">
+    <div style="font-size:12px;color:#b3b9c2;margin-bottom:4px;line-height:1.7">不看你选了什么，看你的选择「组合起来」会怎样。以下每条都是两道题以上交叉得出的结论。</div>
+    ${diagCard(lifeDiag)}
+  </div>
+  <div class="sec-title">🛠️ 关系能力 · 交叉诊断</div>
+  <div class="card">
+    <div style="font-size:12px;color:#b3b9c2;margin-bottom:4px;line-height:1.7">依恋 × 冲突 × 动机 × 财务观，两两碰撞才看得出的风险与优势。前面测「你值多少分」，这里测「你能不能把日子过好」。</div>
+    ${diagCard(relDiag)}
+  </div>
   <div class="sec-title">💞 择偶区间画像</div>
   <div class="seg">
     ${P.map((x,i)=>`<button class="${i===result.cur?'on':''}" onclick="result.cur=${i};drawResult()"><i class="dot" style="background:${['#b8860b','#1f9d55','#3a6ff0'][i]}"></i>${x.slot}<br><span style="font-size:11px;opacity:.75">${x.sh} · 契合 ${x.fit}</span></button>`).join('')}
