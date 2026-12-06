@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>💘 恋爱段位测试 · 测测你的情场等级</title>
+<style>
+  :root {
+    --pink: #ff5e8a;
+    --pink-deep: #e5326c;
+    --purple: #a55eea;
+    --orange: #ff9f43;
+    --cyan: #26d0ce;
+    --gold: #ffc312;
+    --ink: #3d2352;
+    --ink-soft: #7a6590;
+    --white: #ffffff;
+    --glass: rgba(255, 255, 255, 0.22);
+    --glass-border: rgba(255, 255, 255, 0.45);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background: linear-gradient(125deg, #ff9a9e 0%, #fecfef 30%, #ffecd2 65%, #fcb69f 100%);
+    background-size: 300% 300%;
+    animation: bgFlow 18s ease infinite;
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* 内容短时垂直居中，内容超高时可从顶部正常滚动（避免 flex 居中裁顶） */
+  .app { margin: auto; }
+
+  @keyframes bgFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* 背景漂浮装饰 */
+  .decor {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+    animation: float linear infinite;
+    user-select: none;
+  }
+  @keyframes float {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-120vh) rotate(360deg); }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 620px;
+    min-height: 600px;
+    background: var(--glass);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--glass-border);
+    border-radius: 30px;
+    box-shadow: 0 24px 70px rgba(160, 40, 100, 0.22), inset 0 1px 0 rgba(255,255,255,0.6);
+    overflow: hidden;
+  }
+
+  .page { display: none; padding: 38px 30px; animation: pageIn 0.5s ease both; }
+  .page.active { display: block; }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== 首页 ===== */
+  .home { text-align: center; padding-top: 58px; padding-bottom: 52px; }
+  .home .heart {
+    font-size: 76px;
+    display: inline-block;
+    animation: heartbeat 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 8px 18px rgba(229,50,108,0.35));
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.18); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.12); }
+    60% { transform: scale(1); }
+  }
+  .home h1 {
+    font-size: 34px;
+    margin: 18px 0 8px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, var(--pink-deep), var(--purple), var(--pink-deep));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shineText 4s linear infinite;
+  }
+  @keyframes shineText { to { background-position: 200% center; } }
+  .home .sub { color: var(--ink-soft); font-size: 15px; line-height: 1.9; margin-bottom: 6px; }
+  .home .tags { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 22px 0 30px; }
+  .home .tags span {
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,255,255,0.7);
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    border-radius: 50px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    color: #fff;
+  }
+  .btn:active { transform: scale(0.96) !important; }
+  .btn-primary {
+    font-size: 18px;
+    padding: 17px 52px;
+    background: linear-gradient(100deg, var(--pink), var(--purple));
+    box-shadow: 0 12px 28px rgba(229,50,108,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(229,50,108,0.5); }
+  .btn::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -60%;
+    width: 40%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    transform: skewX(-20deg);
+    animation: btnShine 3.2s ease-in-out infinite;
+  }
+  @keyframes btnShine { 0%,60% { left: -60%; } 85%,100% { left: 130%; } }
+  .home .hint { margin-top: 18px; font-size: 12px; color: var(--ink-soft); opacity: 0.8; }
+
+  /* ===== 答题页 ===== */
+  .quiz-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .quiz-head .q-count { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .quiz-head .q-count b { color: var(--pink-deep); font-size: 20px; }
+  .progress-track {
+    height: 9px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 30px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 20px;
+    background: linear-gradient(90deg, var(--orange), var(--pink), var(--purple));
+    background-size: 200% 100%;
+    transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: barShine 2s linear infinite;
+  }
+  @keyframes barShine { to { background-position: 200% 0; } }
+  .question-card {
+    background: rgba(255,255,255,0.62);
+    border: 1px solid rgba(255,255,255,0.85);
+    border-radius: 22px;
+    padding: 26px 22px;
+    box-shadow: 0 10px 30px rgba(160,40,100,0.1);
+    margin-bottom: 22px;
+  }
+  .question-card .q-icon { font-size: 26px; margin-bottom: 10px; }
+  .question-card h2 { font-size: 21px; line-height: 1.5; font-weight: 800; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    text-align: left;
+    padding: 15px 16px;
+    background: rgba(255,255,255,0.55);
+    border: 2px solid rgba(255,255,255,0.7);
+    border-radius: 16px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .option:hover {
+    background: #fff;
+    border-color: var(--pink);
+    transform: translateX(5px);
+    box-shadow: 0 8px 20px rgba(229,50,108,0.15);
+  }
+  .option .key {
+    flex-shrink: 0;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: 0 4px 10px rgba(229,50,108,0.3);
+  }
+  .option.selected {
+    background: linear-gradient(100deg, rgba(255,94,138,0.18), rgba(165,94,234,0.18));
+    border-color: var(--pink);
+    transform: scale(0.99);
+  }
+
+  /* ===== 加载页 ===== */
+  .loading { text-align: center; padding-top: 150px; padding-bottom: 150px; }
+  .loading .spin {
+    font-size: 70px;
+    animation: spinHeart 1.8s ease-in-out infinite;
+    filter: drop-shadow(0 8px 16px rgba(229,50,108,0.35));
+  }
+  @keyframes spinHeart {
+    0% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.25) rotate(180deg); }
+    100% { transform: scale(1) rotate(360deg); }
+  }
+  .loading h2 { margin-top: 26px; font-size: 22px; color: var(--ink); }
+  .loading p { margin-top: 12px; color: var(--ink-soft); font-size: 14px; }
+  .dots::after { content: ""; animation: dots 1.5s steps(4, end) infinite; }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+  /* ===== 结果页 ===== */
+  .result-top { text-align: center; }
+  .your-title-tag {
+    display: inline-block;
+    background: linear-gradient(100deg, var(--pink), var(--purple));
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    padding: 7px 22px;
+    border-radius: 30px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(229, 50, 108, 0.35);
+  }
+  .rank-badge {
+    font-size: 90px;
+    display: inline-block;
+    animation: badgePop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both, badgeFloat 3s ease-in-out 0.7s infinite;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15));
+  }
+  @keyframes badgePop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+  @keyframes badgeFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .rank-name {
+    font-size: 42px;
+    font-weight: 900;
+    margin: 8px 0 2px;
+    color: var(--pink-deep);
+    text-shadow: 0 2px 12px rgba(229, 50, 108, 0.25);
+    letter-spacing: 1px;
+  }
+  .rank-sub {
+    display: inline-block;
+    background: rgba(255,255,255,0.55);
+    border: 1px solid rgba(255,255,255,0.8);
+    padding: 7px 18px;
+    border-radius: 20px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 6px;
+  }
+  .score-ring {
+    width: 108px; height: 108px;
+    margin: 20px auto 8px;
+    border-radius: 50%;
+    background: conic-gradient(var(--pink) 0%, var(--purple) var(--ring, 0%), rgba(255,255,255,0.5) var(--ring, 0%));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(229,50,108,0.25);
+    position: relative;
+  }
+  .score-ring::before {
+    content: "";
+    position: absolute; inset: 10px;
+    background: rgba(255,255,255,0.92);
+    border-radius: 50%;
+  }
+  .score-ring .inner { position: relative; text-align: center; line-height: 1.1; }
+  .score-ring .inner b { font-size: 34px; color: var(--pink-deep); }
+  .score-ring .inner span { font-size: 11px; color: var(--ink-soft); display: block; margin-top: 2px; }
+  .rank-desc {
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin: 20px 0 22px;
+    font-size: 14.5px;
+    line-height: 1.9;
+    color: var(--ink);
+  }
+  .section-title {
+    font-size: 15px; font-weight: 800; color: var(--ink);
+    margin: 22px 0 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before {
+    content: ""; width: 5px; height: 18px; border-radius: 4px;
+    background: linear-gradient(var(--pink), var(--purple));
+  }
+  .dims { display: flex; flex-direction: column; gap: 15px; }
+  .dim-row { display: grid; grid-template-columns: 92px 1fr 46px; align-items: center; gap: 12px; }
+  .dim-label { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 5px; }
+  .dim-track { height: 12px; background: rgba(255,255,255,0.55); border-radius: 20px; overflow: hidden; }
+  .dim-fill { height: 100%; width: 0; border-radius: 20px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+  .dim-val { font-size: 13px; font-weight: 800; color: var(--ink-soft); text-align: right; }
+  .dim-comments { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .dim-comment {
+    background: rgba(255,255,255,0.42);
+    border-left: 3px solid var(--pink);
+    border-radius: 0 12px 12px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .dim-comment b { color: var(--pink-deep); }
+  .advice-box {
+    background: linear-gradient(120deg, rgba(255,159,67,0.18), rgba(255,94,138,0.18));
+    border: 1px solid rgba(255,255,255,0.7);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-top: 22px;
+    font-size: 14px;
+    line-height: 1.85;
+  }
+  .advice-box .t { font-weight: 800; color: var(--orange); margin-bottom: 4px; }
+  .quote {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--ink-soft);
+    opacity: 0.9;
+  }
+  .result-actions { display: flex; gap: 12px; margin-top: 28px; }
+  .result-actions .btn { flex: 1; font-size: 15px; padding: 14px 0; }
+  .btn-ghost {
+    background: rgba(255,255,255,0.65);
+    color: var(--pink-deep);
+    border: 2px solid var(--pink);
+    box-shadow: 0 8px 20px rgba(229,50,108,0.15);
+  }
+  .btn-ghost::after { display: none; }
+  .btn-ghost:hover { background: #fff; transform: translateY(-2px); }
+
+  .toast {
+    position: fixed;
+    bottom: 40px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 50;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== 门禁页 ===== */
+  .page.gate {
+    background: radial-gradient(ellipse at 50% 18%, #3a0e26 0%, #190815 55%, #0a0408 100%);
+    min-height: 600px;
+    text-align: center;
+    color: #fff;
+  }
+  .page.gate.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .gate-lock {
+    font-size: 74px;
+    line-height: 1;
+    filter: drop-shadow(0 8px 26px rgba(255,45,120,0.6));
+    animation: gateFloat 3s ease-in-out infinite;
+  }
+  @keyframes gateFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .gate-title {
+    font-size: 32px;
+    font-weight: 900;
+    margin-top: 20px;
+    letter-spacing: 3px;
+  }
+  .gate-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 10px;
+    line-height: 1.8;
+  }
+  .gate-boxes { display: flex; gap: 14px; margin: 34px 0 10px; }
+  .gate-box {
+    width: 62px;
+    height: 76px;
+    border: 2px solid rgba(255,45,120,0.45);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-size: 34px;
+    font-weight: 900;
+    text-align: center;
+    outline: none;
+    transition: all 0.2s ease;
+    caret-color: #ff2d78;
+    font-family: inherit;
+  }
+  .gate-box:focus {
+    border-color: #ff2d78;
+    background: rgba(255,45,120,0.16);
+    box-shadow: 0 0 22px rgba(255,45,120,0.45);
+    transform: translateY(-3px);
+  }
+  .gate-box.filled {
+    border-color: #ff5c9d;
+    background: rgba(255,45,120,0.2);
+  }
+  .gate-msg {
+    font-size: 13px;
+    min-height: 20px;
+    color: #ff6fa8;
+    margin-top: 8px;
+    font-weight: 700;
+  }
+  .gate-btn {
+    margin-top: 20px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+    padding: 15px 58px;
+    border-radius: 50px;
+    background: linear-gradient(100deg, #ff1e6f, #ff5c9d);
+    box-shadow: 0 12px 32px rgba(255,30,111,0.5);
+    transition: transform 0.2s ease;
+  }
+  .gate-btn:active { transform: scale(0.96); }
+  .gate-tip {
+    margin-top: 24px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.38);
+    letter-spacing: 1px;
+  }
+  .gate.shake .gate-boxes { animation: gateShake 0.45s ease; }
+  @keyframes gateShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-12px); }
+    40% { transform: translateX(12px); }
+    60% { transform: translateX(-8px); }
+    80% { transform: translateX(8px); }
+  }
+  .gate.ok { animation: gateUnlock 0.5s ease forwards; }
+  @keyframes gateUnlock { to { opacity: 0; transform: scale(1.08); } }
+
+  @media (max-width: 480px) {
+    .app { border-radius: 22px; }
+    .gate-box { width: 56px; height: 68px; font-size: 30px; }
+    .gate-boxes { gap: 10px; }
+    .page { padding: 28px 20px; }
+    .home { padding-top: 42px; }
+    .home h1 { font-size: 28px; }
+    .question-card h2 { font-size: 19px; }
+    .rank-name { font-size: 34px; }
+    .dim-row { grid-template-columns: 78px 1fr 40px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景装饰 -->
+<div class="decor" style="top:-10%;left:8%;font-size:34px;animation-duration:19s;">💗</div>
+<div class="decor" style="top:-20%;left:30%;font-size:22px;animation-duration:24s;animation-delay:3s;">✨</div>
+<div class="decor" style="top:-15%;left:55%;font-size:28px;animation-duration:21s;animation-delay:7s;">💕</div>
+<div class="decor" style="top:-25%;left:78%;font-size:20px;animation-duration:27s;animation-delay:2s;">⭐</div>
+<div class="decor" style="top:-12%;left:92%;font-size:30px;animation-duration:23s;animation-delay:9s;">💖</div>
+
+<div class="app">
+
+  <!-- 门禁页 -->
+  <div id="page-gate" class="page gate active">
+    <div class="gate-lock">🔒</div>
+    <div class="gate-title">专属通道</div>
+    <div class="gate-sub">输入 4 位数字密码<br>解锁你的恋爱段位测试</div>
+    <div class="gate-boxes">
+      <input class="gate-box" type="tel" inputmode="numeric" maxlength="1" autocomplete="off">
+      <input class="gate-box" type="tel" inputmode="numeric" maxlength="1" autocomplete="off">
+      <input class="gate-box" type="tel" inputmode="numeric" maxlength="1" autocomplete="off">
+      <input class="gate-box" type="tel" inputmode="numeric" maxlength="1" autocomplete="off">
+    </div>
+    <div class="gate-msg" id="gate-msg"></div>
+    <button class="gate-btn" onclick="checkCode()">解 锁 🔓</button>
+    <div class="gate-tip">提示：一生一世，你懂的～</div>
+  </div>
+
+  <!-- 首页 -->
+  <div id="page-home" class="page home">
+    <div class="heart">💘</div>
+    <h1>恋爱段位测试</h1>
+    <p class="sub">10道题，揭开你的情场真实段位<br>是恋爱白痴，还是恋爱魅魔？</p>
+    <div class="tags">
+      <span>🎯 四维能力分析</span>
+      <span>🏆 六档趣味名头</span>
+      <span>💬 超有梗解析</span>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">开始测试 💪</button>
+    <p class="hint">约需 2 分钟 · 凭第一直觉作答哦</p>
+  </div>
+
+  <!-- 答题页 -->
+  <div id="page-quiz" class="page">
+    <div class="quiz-head">
+      <span class="q-count">第 <b id="q-num">1</b> / 10 题</span>
+      <span class="q-count" id="q-emoji">💭</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <div class="question-card">
+      <div class="q-icon" id="q-icon">❓</div>
+      <h2 id="q-text"></h2>
+    </div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <!-- 加载页 -->
+  <div id="page-loading" class="page loading">
+    <div class="spin">💫</div>
+    <h2>正在分析你的恋爱 DNA<span class="dots"></span></h2>
+    <p>正在比对 10086 份恋爱样本…</p>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="page-result" class="page">
+    <div class="result-top">
+      <div class="your-title-tag">✨ 你的恋爱名头 ✨</div>
+      <div class="rank-badge" id="r-badge">🏆</div>
+      <div class="rank-name" id="r-name">王者</div>
+      <div class="rank-sub" id="r-sub">恋爱之神</div>
+      <div class="score-ring" id="r-ring">
+        <div class="inner"><b id="r-score">0</b><span>综合得分</span></div>
+      </div>
+    </div>
+    <div class="rank-desc" id="r-desc"></div>
+
+    <div class="section-title">四维能力值</div>
+    <div class="dims" id="r-dims"></div>
+
+    <div class="section-title">深度解析</div>
+    <div class="dim-comments" id="r-comments"></div>
+
+    <div class="advice-box">
+      <div class="t">🎁 恋爱锦囊</div>
+      <div id="r-advice"></div>
+    </div>
+
+    <div class="quote" id="r-quote"></div>
+
+    <div class="result-actions">
+      <button class="btn btn-ghost" onclick="restart()">🔄 再测一次</button>
+      <button class="btn btn-primary" onclick="shareResult()">📋 复制结果</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== 题库：每题4个选项，每个选项在四个维度上的得分 (0-3) =====
+  // 维度: active 主动力 / eq 情商值 / romantic 浪漫度 / stable 稳定性
+  const questions = [
+    {
+      icon: "🎉", text: "在聚会上遇到心动的人，你的第一反应是？",
+      options: [
+        { t: "找机会主动搭讪，大方展现自己", s: {active:3, eq:1, romantic:1, stable:0} },
+        { t: "眼神示意一下，等对方主动过来", s: {active:1, eq:2, romantic:0, stable:1} },
+        { t: "先观察，找到共同话题再自然接近", s: {active:2, eq:3, romantic:0, stable:2} },
+        { t: "拉上朋友壮胆，让人帮忙牵线", s: {active:1, eq:1, romantic:1, stable:0} }
+      ]
+    },
+    {
+      icon: "📱", text: "发消息后，对方很久都没回，你会？",
+      options: [
+        { t: "连续追问，表达自己的关心", s: {active:2, eq:0, romantic:0, stable:0} },
+        { t: "放下手机，该干嘛干嘛去", s: {active:0, eq:2, romantic:0, stable:3} },
+        { t: "发个有趣的梗或表情包破冰", s: {active:2, eq:2, romantic:2, stable:1} },
+        { t: "冷静分析，是不是自己说错话了", s: {active:0, eq:1, romantic:0, stable:2} }
+      ]
+    },
+    {
+      icon: "🎁", text: "纪念日快到了，你通常会？",
+      options: [
+        { t: "提前精心准备惊喜礼物和安排", s: {active:2, eq:2, romantic:3, stable:2} },
+        { t: "转个红包，简单粗暴但真诚", s: {active:1, eq:0, romantic:0, stable:1} },
+        { t: "偷偷问对方想要什么，投其所好", s: {active:1, eq:3, romantic:1, stable:2} },
+        { t: "顺其自然，不搞这些形式主义", s: {active:0, eq:1, romantic:0, stable:1} }
+      ]
+    },
+    {
+      icon: "💢", text: "和对象吵架了，你一般的处理方式是？",
+      options: [
+        { t: "先冷静，等情绪过了再好好沟通", s: {active:1, eq:3, romantic:0, stable:3} },
+        { t: "据理力争，非要把话说清楚", s: {active:2, eq:1, romantic:0, stable:1} },
+        { t: "先服软哄一哄，大事化小", s: {active:1, eq:2, romantic:1, stable:2} },
+        { t: "冷处理，各自冷静几天再说", s: {active:0, eq:0, romantic:0, stable:1} }
+      ]
+    },
+    {
+      icon: "💞", text: "你觉得一段恋爱里最重要的是？",
+      options: [
+        { t: "真诚而坦诚的沟通", s: {active:1, eq:3, romantic:0, stable:3} },
+        { t: "怦然心动的荷尔蒙感觉", s: {active:1, eq:0, romantic:3, stable:0} },
+        { t: "共同的兴趣和默契", s: {active:1, eq:2, romantic:1, stable:2} },
+        { t: "持续的付出和用心经营", s: {active:1, eq:1, romantic:1, stable:3} }
+      ]
+    },
+    {
+      icon: "😢", text: "对方心情不好、情绪低落时，你会？",
+      options: [
+        { t: "默默陪伴，递杯热饮守在身边", s: {active:1, eq:3, romantic:1, stable:2} },
+        { t: "讲笑话段子，想方设法逗对方笑", s: {active:2, eq:2, romantic:2, stable:1} },
+        { t: "追问原因，帮对方分析问题想办法", s: {active:2, eq:1, romantic:0, stable:2} },
+        { t: "给对方空间，不去打扰就是体贴", s: {active:0, eq:2, romantic:0, stable:1} }
+      ]
+    },
+    {
+      icon: "📸", text: "关于在社交平台秀恩爱，你的态度是？",
+      options: [
+        { t: "大方秀，让全世界都知道我恋爱了", s: {active:2, eq:1, romantic:2, stable:1} },
+        { t: "偶尔发发，低调中透着甜蜜", s: {active:1, eq:2, romantic:1, stable:2} },
+        { t: "从不发，恋爱是两个人的私事", s: {active:0, eq:1, romantic:0, stable:2} },
+        { t: "发一些只有两个人懂的小暗号", s: {active:1, eq:2, romantic:3, stable:1} }
+      ]
+    },
+    {
+      icon: "✈️", text: "如果恋人要去外地发展，面对异地恋你会？",
+      options: [
+        { t: "坚决不接受，异地太难了", s: {active:0, eq:0, romantic:0, stable:0} },
+        { t: "可以试试，但要提前做好规划", s: {active:1, eq:2, romantic:1, stable:3} },
+        { t: "充满信心，距离从来不是问题", s: {active:2, eq:1, romantic:2, stable:2} },
+        { t: "走一步看一步，不想太早下定论", s: {active:0, eq:1, romantic:0, stable:1} }
+      ]
+    },
+    {
+      icon: "🏠", text: "对于两个人的未来，你会？",
+      options: [
+        { t: "走一步看一步，顺其自然就好", s: {active:0, eq:1, romantic:0, stable:1} },
+        { t: "有个大致方向，但不给自己设限", s: {active:1, eq:2, romantic:1, stable:2} },
+        { t: "详细规划，买房结婚都安排上了", s: {active:2, eq:1, romantic:0, stable:3} },
+        { t: "和对方一起描绘属于我们的蓝图", s: {active:2, eq:3, romantic:2, stable:3} }
+      ]
+    },
+    {
+      icon: "🔥", text: "当感情进入平淡的倦怠期，你会？",
+      options: [
+        { t: "主动制造新鲜感，带关系重新出发", s: {active:3, eq:2, romantic:3, stable:2} },
+        { t: "坦然接受，这本来就是正常的", s: {active:0, eq:2, romantic:0, stable:2} },
+        { t: "坦诚沟通，和对方一起找解决办法", s: {active:2, eq:3, romantic:1, stable:3} },
+        { t: "开始动摇，考虑是不是该结束了", s: {active:1, eq:0, romantic:0, stable:0} }
+      ]
+    }
+  ];
+
+  const dimMeta = {
+    active:   { name: "主动力", icon: "🚀", color: "linear-gradient(90deg,#ff9f43,#ff5e8a)" },
+    eq:       { name: "情商值", icon: "🧠", color: "linear-gradient(90deg,#ff5e8a,#a55eea)" },
+    romantic: { name: "浪漫度", icon: "🌹", color: "linear-gradient(90deg,#a55eea,#26d0ce)" },
+    stable:   { name: "稳定性", icon: "🛡️", color: "linear-gradient(90deg,#26d0ce,#ffc312)" }
+  };
+
+  const rankList = [
+    {
+      min: 0, max: 35, badge: "🥉", name: "恋爱白痴", tier: "青铜", title: "情场新手保护期",
+      desc: "你对恋爱的认知还停留在「喜欢就要冲」的朴素阶段，时不时还会把暧昧聊成兄弟局。别灰心，每个情场大佬都曾是恋爱白痴，关键是多观察、多学习、多实践！",
+      advice: "记住三个词：真诚、倾听、行动。别怕出错，勇敢迈出第一步才是最重要的。",
+      quote: "「每个恋爱大神，都有一段不堪回首的青铜岁月。」"
+    },
+    {
+      min: 36, max: 50, badge: "🥈", name: "恋爱木头", tier: "白银", title: "开了窍但没完全开",
+      desc: "你已经摸到恋爱的门道，开始懂得照顾对方的感受，也尝试制造一些小惊喜。只是经验值还不够，偶尔会用力过猛或者后知后觉。保持住，你在升级的路上！",
+      advice: "多观察对方的真实需求，学会换位思考。同时别太心急，感情需要慢慢升温。",
+      quote: "「慢慢来，比较快。」"
+    },
+    {
+      min: 51, max: 65, badge: "🥇", name: "情场萌新", tier: "黄金", title: "技能树刚刚点亮",
+      desc: "恋爱技能树已经点亮，是时候展现真正的技术了！你已经能熟练地推进关系、化解小矛盾，让对方感到舒服又安心。身边的人，开始悄悄向你请教了。",
+      advice: "保持你的节奏，同时多留意细节。偶尔的惊喜，会让感情一直保持新鲜感。",
+      quote: "「会恋爱的人，把日常过成了连续剧。」"
+    },
+    {
+      min: 66, max: 78, badge: "💎", name: "撩人高手", tier: "铂金", title: "操作行云流水",
+      desc: "无论是主动进攻还是以柔克刚，你都拿捏得恰到好处。你懂得平衡付出与自我，让感情既甜蜜又健康。和你恋爱，是一种享受。",
+      advice: "你已经做得很好了，继续保持真诚和边界感，别因为太熟练而变得敷衍。",
+      quote: "「最高级的技巧，是让人感觉不到技巧。」"
+    },
+    {
+      min: 79, max: 90, badge: "👑", name: "恋爱天花板", tier: "钻石", title: "别人眼中的教科书",
+      desc: "恋爱对你来说是一门艺术，而你就是那个艺术家。你既能制造浪漫，也能给出稳稳的安全感，把每一段感情经营得有声有色。你是很多人心中的恋爱教科书。",
+      advice: "警惕「高手陷阱」——别把恋爱当成技术活，真诚永远是必杀技。",
+      quote: "「把所有套路放下，真心才是最好的套路。」"
+    },
+    {
+      min: 91, max: 100, badge: "🏆", name: "恋爱魅魔", tier: "王者", title: "把恋爱玩明白了",
+      desc: "主动、情商、浪漫、稳定，你样样拉满。恋爱这个游戏，已经被你彻底玩明白了。你不仅能收获美好的感情，还能让对方变成更好的自己。请收下这份荣耀！",
+      advice: "高处的风景虽好，也别忘了初心。用真心对待每一段感情，你就是真正的赢家。",
+      quote: "「魅魔从不炫耀段位，因为他一直在认真爱。」"
+    }
+  ];
+
+  const dimComments = {
+    active: [
+      { min:80, txt:"你是天生的行动派，遇到心动绝不含糊，「主动出击」就是你的代名词！" },
+      { min:60, txt:"该出手时你从不犹豫，把握机会的能力让不少人羡慕。" },
+      { min:40, txt:"你在主动和被动之间摇摆，其实再勇敢一点点，故事就开始了。" },
+      { min:0,  txt:"你习惯等待缘分降临，但爱情有时候，需要你先迈出那一步哦。" }
+    ],
+    eq: [
+      { min:80, txt:"你的共情力满分，总能精准捕捉对方的情绪，是绝佳的倾听者。" },
+      { min:60, txt:"你很懂人情世故，知道什么时候该说什么话，相处起来如沐春风。" },
+      { min:40, txt:"你的心意是好的，只是偶尔会踩中对方的小雷区，多换位思考就好。" },
+      { min:0,  txt:"你有点「直男/直女」属性，恋爱中多留意对方的潜台词会更顺利。" }
+    ],
+    romantic: [
+      { min:80, txt:"你把日子过成了诗，惊喜和仪式感信手拈来，和你在一起太幸福了！" },
+      { min:60, txt:"你懂得制造小情调，偶尔的浪漫足以让感情一直保持温度。" },
+      { min:40, txt:"你的浪漫比较务实，虽然不浮夸，但胜在真诚可靠。" },
+      { min:0,  txt:"你觉得「浪漫」有点虚，但适当的仪式感，可是感情升温的利器哦。" }
+    ],
+    stable: [
+      { min:80, txt:"你是长跑型选手，认定了就稳稳地走下去，给对方满满的安全感。" },
+      { min:60, txt:"你对感情认真负责，能妥善处理矛盾，是靠谱的另一半。" },
+      { min:40, txt:"你对待感情的态度比较随性，遇到挑战时需要多一点耐心。" },
+      { min:0,  txt:"你有点「三分钟热度」，感情的维护需要你投入更多精力哦。" }
+    ]
+  };
+
+  // 计算每个维度的理论满分
+  const maxScores = { active:0, eq:0, romantic:0, stable:0 };
+  questions.forEach(q => {
+    const qMax = { active:0, eq:0, romantic:0, stable:0 };
+    q.options.forEach(o => {
+      for (const k in qMax) qMax[k] = Math.max(qMax[k], o.s[k] || 0);
+    });
+    for (const k in maxScores) maxScores[k] += qMax[k];
+  });
+
+  // ========== 门禁密码：改这里即可（必须是4位数字） ==========
+  const ACCESS_CODE = '1314';
+
+  // ========== 门禁逻辑 ==========
+  const gateBoxes = document.querySelectorAll('.gate-box');
+
+  gateBoxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+      box.value = box.value.replace(/\D/g, '').slice(-1);
+      if (box.value) {
+        box.classList.add('filled');
+        if (i < gateBoxes.length - 1) gateBoxes[i + 1].focus();
+      } else {
+        box.classList.remove('filled');
+      }
+      document.getElementById('gate-msg').textContent = '';
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !box.value && i > 0) gateBoxes[i - 1].focus();
+      if (e.key === 'Enter') checkCode();
+    });
+    box.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 4);
+      if (!digits) return;
+      digits.split('').forEach((d, j) => {
+        if (j < gateBoxes.length) {
+          gateBoxes[j].value = d;
+          gateBoxes[j].classList.add('filled');
+        }
+      });
+      gateBoxes[Math.min(digits.length, gateBoxes.length - 1)].focus();
+      document.getElementById('gate-msg').textContent = '';
+    });
+  });
+
+  function checkCode() {
+    const code = Array.from(gateBoxes).map(b => b.value).join('');
+    const gate = document.getElementById('page-gate');
+    const msg = document.getElementById('gate-msg');
+    if (code.length < 4) {
+      msg.textContent = '请输入完整的 4 位密码';
+      shakeGate();
+      return;
+    }
+    if (code === ACCESS_CODE) {
+      msg.textContent = '';
+      gate.classList.add('ok');
+      setTimeout(() => {
+        gate.classList.remove('ok');
+        showPage('page-home');
+      }, 480);
+    } else {
+      msg.textContent = '密码不对，再想想～';
+      shakeGate();
+      gateBoxes.forEach(b => { b.value = ''; b.classList.remove('filled'); });
+      gateBoxes[0].focus();
+    }
+  }
+
+  function shakeGate() {
+    const gate = document.getElementById('page-gate');
+    gate.classList.remove('shake');
+    void gate.offsetWidth;
+    gate.classList.add('shake');
+    setTimeout(() => gate.classList.remove('shake'), 460);
+  }
+
+  // 进入页面自动聚焦第一个密码框
+  setTimeout(() => { if (gateBoxes[0]) gateBoxes[0].focus(); }, 100);
+
+  let current = 0;
+  let answers = [];
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+    document.querySelector('.app').scrollTop = 0;
+    document.body.scrollTop = 0;
+    document.documentElement.scrollTop = 0;
+  }
+
+  function startQuiz() {
+    current = 0;
+    answers = [];
+    showPage('page-quiz');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = questions[current];
+    document.getElementById('q-num').textContent = current + 1;
+    document.getElementById('q-icon').textContent = q.icon;
+    document.getElementById('q-text').textContent = q.text;
+    document.getElementById('q-emoji').textContent = ['💭','🤔','😉','✨','💗','🎯','🌈','🔥','🏠','💫'][current];
+    document.getElementById('progress').style.width = ((current) / questions.length * 100) + '%';
+
+    const box = document.getElementById('options');
+    box.innerHTML = '';
+    q.options.forEach((o, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      const key = document.createElement('span');
+      key.className = 'key';
+      key.textContent = String.fromCharCode(65 + i);
+      const txt = document.createElement('span');
+      txt.textContent = o.t;
+      btn.appendChild(key);
+      btn.appendChild(txt);
+      btn.onclick = () => selectOption(i, btn);
+      box.appendChild(btn);
+    });
+  }
+
+  function selectOption(i, btn) {
+    if (btn.classList.contains('selected')) return;
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    btn.classList.add('selected');
+    answers[current] = i;
+
+    setTimeout(() => {
+      current++;
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        showPage('page-loading');
+        setTimeout(showResult, 1600);
+      }
+    }, 380);
+  }
+
+  function levelComment(dim, val) {
+    const arr = dimComments[dim];
+    for (const c of arr) if (val >= c.min) return c.txt;
+    return arr[arr.length - 1].txt;
+  }
+
+  function showResult() {
+    const scores = { active:0, eq:0, romantic:0, stable:0 };
+    answers.forEach((a, i) => {
+      const s = questions[i].options[a].s;
+      for (const k in scores) scores[k] += (s[k] || 0);
+    });
+    const pct = {};
+    for (const k in scores) pct[k] = Math.round(scores[k] / maxScores[k] * 100);
+    const total = Math.round((pct.active + pct.eq + pct.romantic + pct.stable) / 4);
+
+    let rank = rankList[rankList.length - 1];
+    for (const r of rankList) {
+      if (total >= r.min && total <= r.max) { rank = r; break; }
+    }
+
+    // 顶部
+    document.getElementById('r-badge').textContent = rank.badge;
+    document.getElementById('r-name').textContent = rank.name;
+    document.getElementById('r-sub').textContent = rank.badge + ' ' + rank.tier + ' · ' + rank.title;
+    document.getElementById('r-desc').textContent = rank.desc;
+
+    const ring = document.getElementById('r-ring');
+    ring.style.setProperty('--ring', total + '%');
+    animateNumber('r-score', total);
+
+    // 四维进度条
+    const dimsBox = document.getElementById('r-dims');
+    dimsBox.innerHTML = '';
+    for (const k in dimMeta) {
+      const m = dimMeta[k];
+      const row = document.createElement('div');
+      row.className = 'dim-row';
+      row.innerHTML =
+        '<div class="dim-label">' + m.icon + ' ' + m.name + '</div>' +
+        '<div class="dim-track"><div class="dim-fill" style="background:' + m.color + '"></div></div>' +
+        '<div class="dim-val">' + pct[k] + '%</div>';
+      dimsBox.appendChild(row);
+    }
+    setTimeout(() => {
+      dimsBox.querySelectorAll('.dim-fill').forEach((el, i) => {
+        const k = Object.keys(dimMeta)[i];
+        el.style.width = pct[k] + '%';
+      });
+    }, 120);
+
+    // 深度解析
+    const commentsBox = document.getElementById('r-comments');
+    commentsBox.innerHTML = '';
+    for (const k in dimMeta) {
+      const m = dimMeta[k];
+      const d = document.createElement('div');
+      d.className = 'dim-comment';
+      d.innerHTML = '<b>' + m.icon + ' ' + m.name + ' ' + pct[k] + '分：</b>' + levelComment(k, pct[k]);
+      commentsBox.appendChild(d);
+    }
+
+    document.getElementById('r-advice').textContent = rank.advice;
+    document.getElementById('r-quote').textContent = rank.quote;
+
+    currentResult = { rank, total, pct };
+    showPage('page-result');
+  }
+
+  function animateNumber(id, target) {
+    const el = document.getElementById(id);
+    let n = 0;
+    const step = Math.max(1, Math.round(target / 40));
+    const timer = setInterval(() => {
+      n += step;
+      if (n >= target) { n = target; clearInterval(timer); }
+      el.textContent = n;
+    }, 25);
+  }
+
+  let currentResult = null;
+
+  function restart() {
+    showPage('page-home');
+  }
+
+  function shareResult() {
+    if (!currentResult) return;
+    const { rank, pct } = currentResult;
+    const txt =
+      '💘 我的恋爱段位：' + rank.badge + ' ' + rank.name + '（' + rank.tier + '）\n' +
+      '主动力 ' + pct.active + '% ｜ 情商值 ' + pct.eq + '% ｜ 浪漫度 ' + pct.romantic + '% ｜ 稳定性 ' + pct.stable + '%\n' +
+      '快来测测你的恋爱段位！';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast('结果已复制，快去分享吧！'))
+        .catch(() => fallbackCopy(txt));
+    } else {
+      fallbackCopy(txt);
+    }
+  }
+
+  function fallbackCopy(txt) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('结果已复制，快去分享吧！'); }
+    catch (e) { toast('复制失败，请手动截图分享'); }
+    document.body.removeChild(ta);
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // 生成背景漂浮装饰
+  (function genDecor() {
+    const emojis = ['💗','✨','💕','⭐','💖','💘','🌸'];
+    for (let i = 0; i < 8; i++) {
+      const d = document.createElement('div');
+      d.className = 'decor';
+      d.textContent = emojis[i % emojis.length];
+      d.style.left = (Math.random() * 95) + '%';
+      d.style.top = (10 + Math.random() * 80) + '%';
+      d.style.fontSize = (16 + Math.random() * 20) + 'px';
+      d.style.animationDuration = (18 + Math.random() * 15) + 's';
+      d.style.animationDelay = (-Math.random() * 20) + 's';
+      d.style.opacity = (0.3 + Math.random() * 0.3);
+      document.body.appendChild(d);
+    }
+  })();
+</script>
+</body>
+</html>
