@@ -1472,7 +1472,6 @@ function drawResult(){
     <div style="background:#faf7f4;border:1px solid #eee4dc;border-radius:10px;padding:13px 15px;font-size:14.5px;line-height:1.9;color:#4a4440">${pitch}</div>
     <div style="font-size:12px;color:#b3b9c2;margin-top:8px;line-height:1.7">正面的她会多说两句，短板她一句带过——这就是红娘话术的真实结构：没有坏简历，只有没放对位置的简历。</div>
   </div>
-  <button class="btn" onclick="copyReport()">📋 复制我的报告文案（发给朋友）</button>
   <button class="btn ghost" onclick="renderStart()">🔄 重新测一遍</button>
   <p class="disc">备注：这份报告是「公域定价」（陌生市场），你在熟人圈的实际行情通常高一档；你的对手是同性不是异性。纯娱乐推演，不构成任何建议 · 分是游戏，人是真的</p>`;
   const ctx=document.getElementById('radar').getContext('2d');
@@ -1533,36 +1532,6 @@ function drawResult(){
       if(k<1)requestAnimationFrame(step);else{scoreEl.textContent=Math.round(S.total);if(ringEl)ringEl.style.strokeDashoffset=(ringC*(1-S.total/100)).toFixed(1);}};
     requestAnimationFrame(step);
   }else{scoreEl.textContent=Math.round(S.total);if(ringEl)ringEl.style.strokeDashoffset=(ringC*(1-S.total/100)).toFixed(1);}
-}
-function copyReport(){
-  const {S,P}=result;
-  const [tier,tierName,tierDesc]=tierOf(S.total,S,A);
-  const pct=Math.min(99,Math.max(2,Math.round((S.total-32)*1.9)));
-  const dimsArr=[["颜值",S.looks],["年龄",S.age],["身形",S.height],["学历",S.edu],["经济",S.econ],["家庭",S.family],["性格情绪",S.emotion]];
-  const strong=dimsArr.reduce((a,b)=>b[1]>a[1]?b:a);
-  const weak=dimsArr.reduce((a,b)=>b[1]<a[1]?b:a);
-  const rank=100-Math.min(97,Math.max(2,Math.round((S.total-32)*1.9)));
-  const txt=[
-    "💒 婚恋市场价值评估所 · 我的报告",
-    "综合市场分："+S.total+"（"+tier+" 级 · "+tierName+"）",
-    "超越相亲市场约 "+pct+"% 的选手，同性别 100 人里约排第 "+rank+" 位（娱乐估算）",
-    "颜值单科："+S.looks+" 分 · "+looksLabel(S.looks),
-    "最强单科："+strong[0]+" ｜ "+(weak[1]>=5?"最低单科":"最短板")+"："+weak[0],
-    "",
-    "系统为我匹配的择偶区间画像：",
-    ...P.map((p,i)=>(i+1)+". ["+p.slot+"] "+p.name2+"（契合 "+p.fit+"）｜"+p.age+" · "+p.height+" · "+p.income+" · "+p.famA.split(" · ")[0]),
-    "",
-    "市场判词："+tierDesc,
-    "（娱乐测试，认真你就输了）"
-  ].join("\n");
-  const done=()=>toast("已复制，去粘贴给朋友吧 📋");
-  const fallback=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
-    document.body.appendChild(ta);ta.select();
-    try{document.execCommand('copy');done();}catch(e){toast('复制失败，请截图分享');}
-    document.body.removeChild(ta);};
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done).catch(fallback);
-  }else fallback();
 }
 /* ============ 入口：先过访问码门禁，再进测试 ============ */
 (function(){
