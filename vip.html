@@ -181,6 +181,50 @@
 .cert-lines span{color:#9a8452}.cert-lines b{color:#5c4a1e;font-weight:800}
 .cert-seal{position:absolute;right:16px;bottom:44px;width:56px;height:56px;border:2.5px solid #c0392b;border-radius:50%;color:#c0392b;font-size:11px;font-weight:900;line-height:1.15;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.78;letter-spacing:1px}
 .cert-foot{font-size:10.5px;color:#a68b4a;margin-top:16px;line-height:1.6}
+
+  /* ===== 评估所文书视觉系统（去模板化）===== */
+  #app{counter-reset:sec}
+  .dossier{position:relative;border:1.5px solid #d8dce2;border-radius:4px;padding:14px 16px 12px;margin-top:12px;
+    background:repeating-linear-gradient(0deg,#fcfcfd,#fcfcfd 22px,#f6f7f9 23px)}
+  .dossier .inst{font-size:13px;font-weight:800;letter-spacing:2px;color:#2a2e34}
+  .dossier .inst small{display:block;font-size:9.5px;letter-spacing:2.4px;color:#a0a6ae;font-weight:600;margin-top:3px}
+  .dossier .dno{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#6a717b;margin-top:8px;line-height:1.7}
+  .dossier .dno b{color:#2a2e34;font-size:12.5px;letter-spacing:.5px}
+  .dossier .dmeta{border-top:1px dashed #d8dce2;margin-top:9px;padding-top:8px;display:flex;justify-content:space-between;
+    font-size:10px;color:#a0a6ae;letter-spacing:.4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .seal{position:absolute;right:16px;top:20px;width:62px;height:62px;border:2px solid rgba(217,72,59,.45);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;transform:rotate(-16deg);color:rgba(217,72,59,.6);
+    font-size:10.5px;font-weight:800;line-height:1.3;text-align:center;letter-spacing:1px;pointer-events:none;
+    animation:sealIn .55s cubic-bezier(.2,1.3,.4,1) both .45s}
+  @keyframes sealIn{from{opacity:0;transform:rotate(-42deg) scale(2.1)}to{opacity:1;transform:rotate(-16deg) scale(1)}}
+  .sec-title{counter-increment:sec}
+  .sec-title::after{content:counter(sec,decimal-leading-zero);margin-left:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11px;color:#b3b9c2;font-weight:600}
+  .hero.steady{background:linear-gradient(170deg,#f2f6fd 0%,#eaf1fd 45%,#fbfcff 100%);border:1.5px solid #c3d5f5;
+    box-shadow:0 10px 26px rgba(58,111,240,.10);position:relative;overflow:hidden}
+  .hero.steady .hero-pill{background:#fff;border-color:#3a6ff0;color:#2f5fd0}
+  .hero.steady .ring-val{filter:drop-shadow(0 0 5px rgba(58,111,240,.35))}
+  .hero.plain{background:linear-gradient(170deg,#f8f7f4 0%,#f1efe9 100%);border:1.5px solid #dedbd3;
+    box-shadow:0 8px 22px rgba(90,80,60,.07)}
+  .hero.plain .hero-pill{background:#fff;border-color:#9a9488;color:#6a6459}
+  .hero.plain .verdict{color:#4a463e}
+
+  /* ===== 针对性改进卡（替换旧的证据罗列）===== */
+  .gcard{border:1px solid var(--line);border-radius:12px;padding:15px 16px;margin-top:13px;background:#fff}
+  .gcard-h{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .gcard-i{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#fff;background:#2a2e34;border-radius:4px;padding:2px 6px}
+  .gcard-n{font-size:15px;font-weight:700;color:#1c1f24;flex:1;min-width:120px}
+  .gcard-v{font-size:13px;font-weight:700;color:var(--gold)}
+  .gcard-s{font-size:10.5px;color:#6a717b;border:1px solid #d8dce2;border-radius:999px;padding:2px 8px;background:#fafbfc}
+  .gcard-sec{margin-top:11px;padding-top:10px;border-top:1px dashed #e8eaee}
+  .gcard-lb{display:block;font-size:11px;font-weight:700;color:#8a919c;letter-spacing:1px;margin-bottom:5px}
+  .gcard-tx{font-size:13px;line-height:1.8;color:#4a5058}
+  .gcard-th{font-size:11px;line-height:1.6;color:#a0a6ae;margin-top:5px}
+  .gcard-act{margin-top:11px;padding:11px 12px;border-radius:9px;background:#f5faf7;border:1px solid #dceee4}
+  .gcard-act .gcard-lb{color:#1f8d5e}
+  .gcard-do{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.75;color:#3a5c4a;padding:3px 0}
+  .gcard-do span:first-child{color:#1f9d55;font-weight:800}
+  .gcard-note{font-size:11px;color:#a0a6ae;line-height:1.7;margin-top:11px}
 </style>
 </head>
 <body>
@@ -491,7 +535,7 @@ function renderStart(){
     <h1 style="margin-top:24px">婚恋市场价值评估所</h1>
     <p class="sub">5 分钟，测出你的婚恋市场行情，<br>和 3 个最适合你的人</p>
     <button class="btn" style="margin-top:36px" onclick="startQuiz()">开始测试</button>
-    <p class="sub" style="margin-top:16px;font-size:13.5px">预计 5 分钟 · ${Q.length} 题 · 纯娱乐测试</p>
+    <p class="sub" style="margin-top:16px;font-size:13.5px">预计 5 分钟 · ${Q.length} 题 · 9 项单科 + 交叉诊断</p>
   </div>`;
 }
 function startQuiz(){cur=0;scoreShown=50;histStack=[];pickingLocked=false;renderQ();}
@@ -722,28 +766,96 @@ function computeScores(){
 function assetMapFn(i){return [3,4,3.5,5.5,7,8.5][i];} // 6档：无房 / 有车无房 / 父母房(不计个人) / 有房有贷 / 有房无贷 / 多套
 // 渐进真实估值：每答一题用「已答 + 未答默认占位」实算一次真实总分，行情随进度收敛到结果页分数
 
+
+/* ============ 针对性改进卡（全局）：研究方向 → 你的处境 → 可执行动作 ============ */
+function buildActionCards(S,A){
+  const MAVG={颜值:4.8,年龄:6.2,身形:6.2,学历:6.0,经济:5.5,家境:5.5,性格情绪:6.8,婚恋史:8.2,生活习惯:7.2};
+  // 九科：研究结论 / 你的处境 / 改进意见
+  const SUBJ={
+    颜值:{th:'进化心理学择偶偏好研究（Buss，1989 跨 37 国调查）',
+      rs:'外貌在择偶初筛阶段权重高。相处久了，性格和稳定性会盖过外貌。',
+      act:['发型 + 眉形一周内就能改，照片观感立刻不同','找到适合自己的穿搭色系和版型，比护肤更快见效','皮肤状态靠睡眠和防晒，长期坚持效果会累积']},
+    身形:{th:'健康心理学与身体吸引力研究',
+      rs:'体态与吸引力评分正相关，且是九科里少数「三个月能看到明显变化」的可改项。',
+      act:['把规律运动排进日程，每周三次、每次 30 分钟起步','合身剪裁 + 干净配色，视觉身形立刻上一个档','体测数据别写虚的，见面露馅会扣分']},
+    年龄:{th:'进化心理学：生育窗口与社会时钟研究',
+      rs:'年龄影响对方的生育规划预期，这一项不可逆。状态管理和成熟度能在同龄人里拉开差距。',
+      act:['把择偶范围按年龄重新校准，别在够不着的池子里空耗','状态管理：作息、运动、体态，同龄里显年轻就是优势','把成熟度讲出来，用「稳」对冲年龄数字']},
+    学历:{th:'信号理论（Spence，1973）',
+      rs:'学历是能力信号，短期难改。证书、作品、谈吐能补强这个信号。',
+      act:['用证书 / 作品 / 谈吐把「学习能力强」立起来','别在学历上编故事，一戳就破就是全盘皆输','简历里把教育经历往后放，先亮长板']},
+    经济:{th:'社会交换论（Homans 1958；Blau 1964）',
+      rs:'资源稳定性是长期关系里的核心交换项。对方家长看重抗风险能力。',
+      act:['把收入结构理清楚：主业之外有没有可复制的现金流','先讲「稳定性」再谈数字，红娘和家长看的是抗风险','负债比存款更影响定价，先把高息负债压下来']},
+    家境:{th:'同类匹配理论（assortative mating）',
+      rs:'家庭背景相近的人匹配率更高。家境不可改，独立、不啃老能对冲一部分疑虑。',
+      act:['讲清楚家庭结构和现状即可，别过度包装','把「独立、不啃老、有能力」明确讲出来','别回避，坦荡一点更容易被接纳']},
+    性格情绪:{th:'大五人格模型（Goldberg 1990；Costa & McCrae）',
+      rs:'情绪稳定性是长期关系满意度最稳定的预测项之一，而且是能练出来的。',
+      act:['练「先接情绪再讲道理」：相亲里多数加分来自让对方舒服','把最容易炸的场景写下来，提前想好一句软回应','固定作息 + 减少无效争执，两个月就有反馈']},
+    婚恋史:{th:'依恋理论（Bowlby 1969；Ainsworth 1978）',
+      rs:'过往经历会影响亲密关系模式；坦荡说明、归因到可改之处，能显著降低对方的不确定感。',
+      act:['婚史如实说，越坦荡越不掉分；遮掩才是真正的雷','把上一段没成的原因归因到自己能改的地方','展示「我从那段关系里学到了什么」']},
+    生活习惯:{th:'健康心理学：习惯可见性研究',
+      rs:'烟酒赌这类可见习惯会直接拉低他人评估，属于「估值漏水」，改起来见效快。',
+      act:['先戒掉最可见的部分，比如见面时不抽烟','把作息、运动、消费做成可描述的「自律标签」','别在习惯上说谎，相处中一定暴露']}
+  };
+  const FIXABLE=['身形','经济','性格情绪','颜值','生活习惯'];
+  const cand=[];
+  // 1) 可改单科里分数最低的（低于均值才入选）
+  FIXABLE.map(n=>[n,S[{颜值:'looks',身形:'height',经济:'econ',性格情绪:'emotion',生活习惯:'moat'}[n]]])
+    .filter(([n,v])=>v<MAVG[n]).sort((a,b)=>(a[1]-MAVG[a[0]])-(b[1]-MAVG[b[0]]))
+    .slice(0,2).forEach(([n,v])=>cand.push({key:n,v,src:'单科'}));
+  // 2) 交叉诊断命中的风险（取最高级的两条）
+  const risks=[...buildCrossDiag(A,true),...buildCrossDiag(A,false)].filter(x=>x.lv>=1).sort((a,b)=>b.lv-a.lv).slice(0,2);
+  risks.forEach(r=>cand.push({key:r.t,v:null,src:'交叉',title:r.t,desc:r.d}));
+  // 3) 不足 3 张时，补一条「长板放大」
+  if(cand.length<3){
+    const best=[['颜值',S.looks],['年龄',S.age],['身形',S.height],['学历',S.edu],['经济',S.econ],['家境',S.family],['性格情绪',S.emotion]].sort((a,b)=>b[1]-a[1])[0];
+    cand.push({key:best[0],v:best[1],src:'长板'});
+  }
+  // 渲染
+  return cand.slice(0,4).map((c,i)=>{
+    const n=c.key, d=SUBJ[n]||SUBJ['性格情绪'];
+    const v=c.v, gap=v!==null?(v-MAVG[n]):null;
+    let situation;
+    if(c.src==='交叉') situation=c.desc;
+    else if(c.src==='长板') situation=`你的「${n}」有 ${v.toFixed(1)} 分，高于市场均值 ${MAVG[n]}，是你的招牌。别浪费它：自我介绍和照片都围绕这一项来组织，让它成为对方记住你的第一标签。`;
+    else situation=`你这一科 ${v.toFixed(1)} 分${gap!==null?`，比市场均值 ${MAVG[n]} ${gap<0?'低 '+Math.abs(gap).toFixed(1):'高 '+gap.toFixed(1)}`:''}。${gap!==null&&gap<0?'在同档竞争里会被对手比下去，属于「能补就补」的一项。':'是九科里相对薄弱、且短期能动手改的一项。'}`;
+    const acts=(c.src==='交叉')
+      ? ['把上面这条风险讲给一个信得过的朋友听，问他是否也这么觉得','下次相亲前先想好：遇到这个场景，我具体说哪句话','连续两周记录一次自己的反应，看看有没有变化']
+      : d.act;
+    return `<div class="gcard">
+      <div class="gcard-h"><span class="gcard-i">${String(i+1).padStart(2,'0')}</span><span class="gcard-n">${c.title||n}</span>${v!==null?`<span class="gcard-v">${v.toFixed(1)} 分</span>`:''}<span class="gcard-s">${c.src==='长板'?'长板放大':c.src==='交叉'?'交叉风险':'优先改进'}</span></div>
+      <div class="gcard-sec"><span class="gcard-lb">研究说了什么</span><div class="gcard-tx">${d.rs}</div><div class="gcard-th">依据：${d.th}</div></div>
+      <div class="gcard-sec"><span class="gcard-lb">你的情况</span><div class="gcard-tx">${situation}</div></div>
+      <div class="gcard-act"><span class="gcard-lb">改进意见</span>${acts.map(x=>`<div class="gcard-do"><span>□</span><span>${x}</span></div>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
 /* ============ 交叉诊断引擎（全局）：不复述选项，只输出「组合起来才看得见」的结论 ============ */
 function buildCrossDiag(AA,isLife){
   const PK=new Set(AA.pickyList||[]);
   const D=[];
   if(isLife){
-    if(AA.kids<=1&&AA.age>=4) D.push({lv:1,t:'生育时钟比你的计划走得快',d:'想生两个，但年龄已经过了最佳窗口。婚介口径很直白：这个年纪还坚持两个，介绍人会先把池子砍一半。要么调整数量预期，要么把相亲节奏提上来——别让计划停在纸面上。'});
-    if(AA.kids>=3&&PK.has(7)) D.push({lv:2,t:'自相矛盾：你倾向不生，却要求对方父母带娃',d:'硬性要求里勾了「父母能帮衬带娃」，但你自己是丁克/倾向不生。这条要求筛掉一大批人，换来的却是用不上的资源。删掉它，你的池子立刻大一圈。'});
-    if(AA.kids<=1&&AA.spend>=2) D.push({lv:1,t:'要孩子，但账上没给孩子留位置',d:'生育意愿强烈，消费却是月光/透支型。养孩子在城市里是长期刚性支出，这是实打实的现金流问题。先把消费调成「有规划」，对处境的改善比多找十万块年收入更直接。'});
+    if(AA.kids<=1&&AA.age>=4) D.push({lv:1,t:'生育时钟比你的计划走得快',d:'想生两个，年龄已经过了最佳窗口。婚介口径很直白：这个年纪还坚持两个，介绍人会先把池子砍一半。调整数量预期，或者把相亲节奏提上来。'});
+    if(AA.kids>=3&&PK.has(7)) D.push({lv:2,t:'自相矛盾：你倾向不生，却要求对方父母带娃',d:'硬性要求里勾了「父母能帮衬带娃」，你自己又是丁克/倾向不生。这条要求筛掉一大批人，换来的资源也用不上。删掉它，你的池子立刻大一圈。'});
+    if(AA.kids<=1&&AA.spend>=2) D.push({lv:1,t:'要孩子，但账上没给孩子留位置',d:'生育意愿强烈，消费是月光/透支型。养孩子在城市里是长期刚性支出，这是实打实的现金流问题。先把消费调成「有规划」，对处境的改善比多找十万块年收入更直接。'});
     if(AA.spend>=2&&AA.income<=1) D.push({lv:1,t:'赚钱和花钱两头漏',d:'年收入在底部区间，消费又是月光/透支，经济单科被两头压低。这是账本没管住，也是这几题里你最容易动手改的一条：先记账三个月，砍掉非必要支出。'});
-    if(AA.hobby===0&&AA.personality===1) D.push({lv:0,t:'选择性社交，不是人设矛盾',d:'周末想约人，散场又想回家充电，说明你适合「挑人的社交」——三五个能深聊的人比热闹场更适合你。择偶时避开天天组局的人，那种节奏会持续消耗你。'});
+    if(AA.hobby===0&&AA.personality===1) D.push({lv:0,t:'选择性社交，不是人设矛盾',d:'周末想约人，散场又想回家充电，说明你适合挑人的社交。三五个能深聊的人，比热闹场更适合你。择偶时避开天天组局的人，那种节奏会持续消耗你。'});
     if(AA.boundary>=2&&AA.lovebrain===2) D.push({lv:2,t:'边界松 + 恋爱脑，是关系里最贵的一组',d:'你对异性边界模糊，恋爱又容易上头。这两条叠加，一旦对象介意，你会陷入被动：既说不清，又舍不得退。建议交往前就主动把边界标准谈明白。'});
-    if(AA.boundary>=2&&AA.expect===0) D.push({lv:1,t:'宽于律己，严于律人',d:'你自己边界偏松，却要求对象条件高很多。择偶是双向筛选：你在评估对方条件，对方同样在评估你的边界感。把这一项收紧，你的谈判位置会更稳。'});
+    if(AA.boundary>=2&&AA.expect===0) D.push({lv:1,t:'宽于律己，严于律人',d:'你自己边界偏松，对对象条件要求很高。择偶是双向筛选：你在评估对方条件，对方同样在评估你的边界感。把这一项收紧，你的谈判位置会更稳。'});
     if(!D.length) D.push({lv:-1,t:'生活方式这一组，配得很自洽',d:'生育、消费、周末节奏、异性边界之间没有互相冲突的地方。这种自洽会让相处更省事，你已经避开了大多数隐性雷区。'});
   }else{
     if(AA.attach>=1&&AA.repair>=2) D.push({lv:2,t:'依恋不安 + 冲突不修复，是婚姻里最耗能的组合',d:'你需要反复确认，吵完又没人主动缓和，结果是同一件事反复吵、越吵越冷。这是相处模式问题，可以练：约定吵完 24 小时内必须有一方先开口复盘，把「谁先低头」变成明确流程。'});
     if(AA.attach===1&&AA.lovebrain===2) D.push({lv:2,t:'焦虑 + 恋爱脑，情绪需求会超载',d:'对象没回消息你会焦虑，恋爱又容易完全上头，情绪需求高度依赖对方回应。建议保留独立的生活节奏，把情绪供给分散到工作、朋友和爱好上。'});
     if(AA.attach===2&&AA.repair>=2) D.push({lv:1,t:'双重撤退：你回避，对方也在等',d:'你需要空间，吵完又习惯冷处理。两个人都在等对方先开口，关系就在沉默里慢慢凉掉。你不需要变黏人，只需补一句「我现在需要缓一缓，不是不要你」。'});
     if(AA.repair===3&&AA.temper===3) D.push({lv:2,t:'上头 + 翻旧账，是核弹级组合',d:'吵架时什么狠话都说，吵完还翻旧账，每次冲突都在清算历史。对方会觉得跟你吵架成本太高，干脆回避沟通。想改善，先练「就事论事、不翻旧账」这一条。'});
-    if(AA.marryWhy===2&&AA.expect===0) D.push({lv:1,t:'被催着进场，眼睛却只往上看',d:'结婚动机是「家里催 / 到年龄」，择偶预期却要求对方高很多。这两条凑一起最容易高不成低不就。先把「为什么结」想清楚，再定条件高低，择偶会顺很多。'});
-    if(AA.moneyManage===3&&AA.spend>=2) D.push({lv:1,t:'财务观双标：规则对别人，不对自己',d:'你认同「谁赚得多谁说了算」，但自己消费偏松。真按这条规则，你在关系里的话语权会打折。想用这条规则，得先让自己做到。'});
-    if(AA.attach===0&&AA.repair<=1) D.push({lv:-1,t:'依恋和修复都在线，这是顶配组合',d:'你情绪稳定，吵完也愿意主动沟通。条件帮你获得见面机会，而情绪稳定和沟通能力，才是让关系持续下去的关键。'});
-    if(!D.length) D.push({lv:-1,t:'关系能力这一组，底子很稳',d:'你的依恋、冲突处理、结婚动机和财务观之间没有互相拖累的地方。这几项虽然不计入分数，却能让你在其他方面的优势真正体现在婚后生活里。'});
+    if(AA.marryWhy===2&&AA.expect===0) D.push({lv:1,t:'被催着进场，眼睛却只往上看',d:'结婚动机是「家里催 / 到年龄」，择偶预期要求对象条件很高。这两条凑一起最容易高不成低不就。先把「为什么结」想清楚，再定条件高低，择偶会顺很多。'});
+    if(AA.moneyManage===3&&AA.spend>=2) D.push({lv:1,t:'财务观双标：规则对别人，不对自己',d:'你认同「谁赚得多谁说了算」，自己消费偏松。真按这条规则，你在关系里的话语权会打折。想用这条规则，得先让自己做到。'});
+    if(AA.attach===0&&AA.repair<=1) D.push({lv:-1,t:'依恋和修复都在线，这是顶配组合',d:'你情绪稳定，吵完也愿意主动沟通。条件帮你拿到见面机会，情绪稳定和沟通能力让关系维持得下去。'});
+    if(!D.length) D.push({lv:-1,t:'关系能力这一组，底子很稳',d:'你的依恋、冲突处理、结婚动机和财务观之间没有互相拖累的地方。这几项不计入分数，会让你其他方面的优势在婚后生活里落得下来。'});
   }
   D.sort((a,b)=>b.lv-a.lv);
   return D.slice(0,5);
@@ -1333,13 +1445,13 @@ function vipDeepHTML(S,A,tier,tierName){
   const topFix=fixable[0];
   // 行动建议库（按单科）
   const ACTION={
-    "身形":["把规律运动排进日程，3 个月减/增 5-8 斤在照片和见面观感上是肉眼可见的差别","衣品比体重更快见效：合身剪裁 + 干净配色，视觉身形立刻上一个档","体测数据别写虚的，见面露馅反而扣分"],
-    "经济":["未来 3 个月把收入结构理清楚：主业之外有没有可复制的副业现金流","先别急着展示消费，把「稳定性」讲明白——红娘和对方家长看的是抗风险能力","负债比存款更影响定价，先把高息负债压下来"],
-    "性格情绪":["练习「先接情绪再讲道理」：相亲里 80% 的加分来自让对方舒服，不是你说得多对","把最容易炸的场景写下来，提前想好一句软回应","情绪稳定是能练出来的：固定作息 + 减少无效争执，两个月就有反馈"],
-    "颜值":["发型 + 眉形是性价比最高的两项，一周内就能改，效果顶整容级","找到适合自己的穿搭色系和版型，比护肤更快出效果","皮肤状态靠睡眠和防晒，长期但复利高"],
-    "学历":["学历短期难改，但可以用证书/作品/谈吐把「学习能力强」立起来","别在学历上编故事，一戳就破，反而全盘皆输"],
+    "身形":["把规律运动排进日程，3 个月减/增 5-8 斤在照片和见面观感上是肉眼可见的差别","衣品比体重更快见效：合身剪裁 + 干净配色，视觉身形立刻上一个档","体测数据别写虚的，见面露馅会扣分"],
+    "经济":["未来 3 个月把收入结构理清楚：主业之外有没有可复制的副业现金流","先别急着展示消费，把「稳定性」讲明白。红娘和对方家长看的是抗风险能力","负债比存款更影响定价，先把高息负债压下来"],
+    "性格情绪":["练习「先接情绪再讲道理」：相亲里的加分大多来自让对方舒服","把最容易炸的场景写下来，提前想好一句软回应","情绪稳定是能练出来的：固定作息 + 减少无效争执，两个月就有反馈"],
+    "颜值":["发型 + 眉形是性价比最高的两项，一周内就能改，效果顶整容级","找到适合自己的穿搭色系和版型，比护肤更快出效果","皮肤状态靠睡眠和防晒，长期坚持效果会累积"],
+    "学历":["学历短期难改，可以用证书、作品、谈吐把「学习能力强」立起来","别在学历上编故事，一戳就破，全盘皆输"],
     "家境":["家境不可改，讲清楚结构和现状即可，别过度包装","把「独立、不啃老、有能力」讲出来，能对冲一部分家境疑虑"],
-    "年龄":["年龄不可逆，就把状态管理好——同龄里显年轻就是优势","把择偶范围按年龄重新校准，别在够不着的池子里空耗"],
+    "年龄":["年龄不可逆，把状态管理好。同龄里显年轻就是优势","把择偶范围按年龄重新校准，别在够不着的池子里空耗"],
     "婚恋史":["婚史如实说，越坦荡越不掉分；遮掩才是真正的雷","把上一段没成的原因归因到自己能改的地方，展示成长性"],
     "生活习惯":["烟酒赌这类习惯是估值漏水点，先戒可见的部分","把作息、运动、消费习惯做成可描述的「自律标签」"]
   };
@@ -1347,19 +1459,19 @@ function vipDeepHTML(S,A,tier,tierName){
   const good=[["颜值",S.looks],["年龄",S.age],["身形",S.height],["学历",S.edu],["经济",S.econ],["家境",S.family],["性格",S.emotion]].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
   const bad=[["颜值",S.looks],["年龄",S.age],["身形",S.height],["学历",S.edu],["经济",S.econ],["家境",S.family],["性格",S.emotion]].sort((a,b)=>a[1]-b[1])[0][0];
   const weaknessLine={
-    "颜值":"长得不是最出挑的那类，但胜在耐看、相处舒服——把话题往性格和相处上带",
-    "年龄":"年龄不占优势，就强调状态和成熟度，别回避、自嘲一句反而加分",
+    "颜值":"长相普通，胜在耐看、相处舒服。把话题往性格和相处上带",
+    "年龄":"年龄不占优势，就强调状态和成熟度。自嘲一句能加分",
     "身形":"身材普通，靠穿搭和体态撑，见面比照片更注意站姿和仪态",
     "学历":"学历一般，就讲执行力和学习速度，用作品说话",
     "经济":"收入还在爬坡，讲清楚上升势头和稳定性，别硬撑场面",
     "家境":"家里条件普通，就讲独立自主，不啃老本身就是加分项",
-    "性格":"性格偏内敛，别硬装外向，讲「靠谱、能落地」反而更打动人",
+    "性格":"性格偏内敛，别硬装外向。讲「靠谱、能落地」更打动人",
     "婚恋史":"有过婚史，坦荡说、归因到自己能改的地方，展示成长",
     "生活习惯":"生活习惯上还有优化空间，已经在上手调整了，展示行动力"
-  }[bad]||"短板如实说，但一定要带上你正在改的动作";
+  }[bad]||"短板如实说，带上你正在改的动作";
   // 避坑：按分数最低的两科给方向
   const avoidMap={
-    "经济":["别一上来就对经济条件要求很高的人死磕——你会一直被卡在验资那关","警惕让你先大额投入再谈推进的关系"],
+    "经济":["别一上来就对经济条件要求很高的人死磕，你会一直被卡在验资那关","警惕让你先大额投入再谈推进的关系"],
     "颜值":["别把目标锁定在颜值天花板型，那一档基本轮不到你优先挑","对方家庭极度看重外貌的，趁早止损"],
     "年龄":["别在只接受特定年龄段的池子里空耗，那是纯浪费时间","警惕用年龄焦虑催你降低底线的人"],
     "身形":["别在意外貌优先型的对象上耗太久，你的胜场不在这","线下见面比照片更吃亏的，提前准备话术"],
@@ -1409,7 +1521,7 @@ function vipDeepHTML(S,A,tier,tierName){
       <div style="font-size:12.5px;font-weight:700;color:#3d434b;margin:14px 0 4px">🛠️ 关系能力组</div>
       ${vipDiagCard(vRelDiag)}
       <div style="margin-top:12px;background:#faf7f4;border-left:3px solid var(--gold);padding:10px 13px;border-radius:0 8px 8px 0;font-size:13px;line-height:1.8;color:#4a4440">
-        <b style="color:var(--gold)">关系能力小结：</b>你的市场价值由九科决定，但婚姻质量由这几组交叉关系决定。分数高的人未必过得好——能发现自己的组合风险并动手改，才是真正稀缺的能力。
+        <b style="color:var(--gold)">关系能力小结：</b>你的市场价值由九科决定，婚姻质量由这几组交叉关系决定。分数高的人未必过得好，能发现自己的组合风险并动手改，这点更稀缺。
       </div>
     </div>`;
 
@@ -1426,7 +1538,7 @@ function vipDeepHTML(S,A,tier,tierName){
 
     <div class="sec-title">📊 一、九科深度诊断</div>
     <div class="card" style="padding:12px 14px">
-      <div style="font-size:12.5px;color:var(--dim);line-height:1.7;margin-bottom:8px">每一科都和「市场平均水位」对照。权重一列告诉你：这一科在算法里到底值多少钱——同样的分数，权重高的科目对总分影响更大。</div>
+      <div style="font-size:12.5px;color:var(--dim);line-height:1.7;margin-bottom:8px">每一科都和「市场平均水位」对照。权重一列告诉你这一科在算法里值多少钱：同样的分数，权重高的科目对总分影响更大。</div>
       <table style="width:100%;border-collapse:collapse;font-size:13px;color:#4a5058">
         <thead><tr style="background:#faf7f4;color:#8a7a5f;font-size:12px">
           <th style="padding:8px 6px;text-align:left">科目</th><th style="padding:8px 6px">你的分</th><th style="padding:8px 6px">市场均值</th><th style="padding:8px 6px">权重</th><th style="padding:8px 6px;text-align:left">诊断</th>
@@ -1434,7 +1546,7 @@ function vipDeepHTML(S,A,tier,tierName){
         <tbody>${diagRows}</tbody>
       </table>
       <div style="margin-top:12px;background:#faf7f4;border-left:3px solid var(--gold);padding:10px 13px;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.8;color:#4a4440">
-        <b style="color:var(--gold)">一句话看穿你的结构：</b>你的招牌是「${strongest[0]}」（${strongest[1].toFixed(1)} 分），拖后腿的是「${weakest[0]}」（${weakest[1].toFixed(1)} 分）。市场永远用长板吸引人、用短板筛掉人——<b>放大${strongest[0]}，处理${weakest[0]}</b>，这是你接下来最该做的两件事。
+        <b style="color:var(--gold)">一句话看穿你的结构：</b>你的招牌是「${strongest[0]}」（${strongest[1].toFixed(1)} 分），拖后腿的是「${weakest[0]}」（${weakest[1].toFixed(1)} 分）。市场用长板吸引人，用短板筛人。<b>放大${strongest[0]}，处理${weakest[0]}</b>，这是你接下来最该做的两件事。
       </div>
     </div>
 
@@ -1453,7 +1565,7 @@ function vipDeepHTML(S,A,tier,tierName){
       </div>
       <div class="vip-talk">
         <div class="vip-talk-h"><span class="tag b">亮点</span> 被问到优势时怎么接</div>
-        <div class="vip-talk-b">重点讲「${good[0]}」和「${good[1]}」——用具体事例带一句，比干巴巴报条件有用十倍。红娘口径里，能讲故事的简历永远排在只会列清单的前面。</div>
+        <div class="vip-talk-b">重点讲「${good[0]}」和「${good[1]}」，用具体事例带一句，比干巴巴报条件有用得多。红娘口径里，能讲故事的简历排在只会列清单的前面。</div>
       </div>
       <div class="vip-talk">
         <div class="vip-talk-h"><span class="tag r">短板</span> 被戳到「${bad}」时怎么答</div>
@@ -1487,6 +1599,11 @@ function vipDeepHTML(S,A,tier,tierName){
         <div class="cert-foot">本证书由「万物有品」出具 · 纯娱乐推演，仅供自娱</div>
       </div>
     </div>
+
+  <div class="sec-title">🎯 七、你的重点改进项</div>
+  <div style="font-size:12px;color:#b3b9c2;margin:8px 0 4px;line-height:1.7">从你的答案里挑出最值得先动的 3~4 项。每条按「研究结论 → 你的处境 → 改进意见」来写，照着做就行。</div>
+  ${buildActionCards(S,A)}
+  <div class="gcard-note">以上理论仅用于维度设计与建议框架，非本产品自行统计的数据。改进项按「能改 + 分数低于均值 + 交叉风险」筛选，不衡量你的价值。</div>
   </div>`;
 }
 
@@ -1514,6 +1631,7 @@ function drawResult(){
   else if(hi-lo>=3.5){ shapeTag="长板突出型"; shapeNote=`强在「${rdMax[0][0]}」「${rdMax[1][0]}」，弱在「${rdMax[5][0]}」。市场的玩法就是用长板成交，别在短板上恋战`; }
   else if(lo<=4){ shapeTag="带伤上场型"; shapeNote=`「${rdMax[5][0]}」是明显短板，会被一部分同档对象直接 pass，匹配前先想清楚怎么答`; }
   else { shapeTag="均衡普通型"; shapeNote="没有明显短板，也没有杀手锏，属于「可以处」但不会被主动追的段位"; }
+  let rno="",rdate="";
   const pct=Math.min(97,Math.max(2,Math.round((S.total-32)*1.9)));
   const pctNote = tier==='S+'?"（柜台级。全市场同性别前 1%，媒婆拿你镇店）"
     : tier==='S'?"（市场前排，媒婆重点池）"
@@ -1587,7 +1705,16 @@ function drawResult(){
   const ringCol = tier==='S+'?'#a8862a':tier==='S'?'#c9a227':tier==='A'?'#1f9d55':tier==='B'?'#3a6ff0':tier==='C'?'#c9803d':'#b06a2c';
   const ringC = 2*Math.PI*70;
   app.innerHTML=`
-  <div class="hero${S.total>=85?' gold':S.total>=75?' fine':''}">
+  ${(()=>{const d=new Date();const ds=d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0");
+    rno="WO-"+ds.replace(/\./g,"")+"-"+String(Math.round(S.total)).padStart(2,"0")+String(pct).padStart(2,"0");
+    rdate=ds;return "";})()}
+  <div class="dossier">
+    <div class="inst">婚恋市场价值评估所<small>MARKET VALUE ASSESSMENT BUREAU</small></div>
+    <div class="seal">价值评估<br>已签发</div>
+    <div class="dno">报告编号 <b>${rno}</b></div>
+    <div class="dmeta"><span>评估维度 9 项 + 交叉诊断</span><span>${rdate} 出具</span></div>
+  </div>
+  <div class="hero${S.total>=85?' gold':S.total>=75?' fine':S.total>=68?' steady':' plain'}">
     <div class="hero-pill">${tierGroup}</div>
     <div class="verdict">${tierName}</div>
     <div class="ring-wrap">
@@ -1622,11 +1749,15 @@ function drawResult(){
     ${redLines.length?`<div class="risk">红线科目：${redLines.join('、')}。这些是单科一票否决项，综合分再高，单科不及格也考不进有些人的池子。</div>`:''}
     ${A.vices===2?`<div class="risk">护城河告急：烟酒赌类习惯属于估值漏水，其他单科再好也会被打折看。</div>`:''}
   </div>
+  <div class="sec-title">🎯 你的重点改进项</div>
+  <div style="font-size:12px;color:#b3b9c2;margin:8px 0 4px;line-height:1.7">从你的答案里挑出最值得先动的 3~4 项。每条按「研究结论 → 你的处境 → 改进意见」来写，照着做就行。</div>
+  ${buildActionCards(S,A)}
+  <div class="gcard-note">以上理论仅用于维度设计与建议框架，非本产品自行统计的数据。改进项按「能改 + 分数低于均值 + 交叉风险」筛选，不衡量你的价值。</div>
   <div class="sec-title">${weak[1]>=5?'✨ 各科点评':'🔍 最短板诊断'}</div>
   <div class="judge">${diag}</div>
   <div class="sec-title">🌿 生活方式与边界 · 交叉诊断</div>
   <div class="card">
-    <div style="font-size:12px;color:#b3b9c2;margin-bottom:4px;line-height:1.7">下面每条结论都由两道题以上的答案组合推出，单独一道题看不出来。</div>
+    <div style="font-size:12px;color:#b3b9c2;margin-bottom:4px;line-height:1.7">下面每条结论都由两道题以上的答案组合推出，解读框架参考依恋理论与冲突修复研究。</div>
     ${diagCard(lifeDiag)}
   </div>
   <div class="sec-title">🛠️ 关系能力 · 交叉诊断</div>
@@ -1686,7 +1817,7 @@ function drawResult(){
   </div>
   ${vipDeepHTML(S,A,tier,tierName)}
   <button class="btn ghost" onclick="renderStart()">🔄 重新测一遍</button>
-  <p class="disc">备注：这份报告是「公域定价」（陌生市场），你在熟人圈的实际行情通常高一档；你的对手是同性不是异性。纯娱乐推演，不构成任何建议 · 分是游戏，人是真的</p>`;
+  <p class="disc">备注：这份报告是「公域定价」（陌生市场），你在熟人圈的实际行情通常高一档；你的对手是同性不是异性。纯娱乐推演，不构成任何建议 · 理论框架仅作维度设计参考，非本产品统计数据 · 分是游戏，人是真的</p>`;
   const ctx=document.getElementById('radar').getContext('2d');
   // 顶配款（85+）：hero 撒金色礼花；良好款（75+）：星星光斑缓慢闪烁
   if(typeof document.createElement==='function'){
