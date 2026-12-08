@@ -1,0 +1,685 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>你到底能不能拿到大结果 · 观念匹配测试</title>
+<style>
+:root{
+  --red:#ff2e4d; --red2:#ff6b6b; --gold:#ffb020; --ink:#1d1d1f; --sub:#6b6b70;
+  --paper:#fffaf6; --card:#ffffff; --line:#f0e8e2; --shadow:0 10px 30px rgba(255,46,77,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input{font-family:inherit}
+button{cursor:pointer;border:0}
+#app{max-width:520px;margin:0 auto;min-height:100vh;position:relative;overflow:hidden}
+.screen{display:none;padding:20px 18px 36px;min-height:100vh}
+.screen.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#fff0f2;color:var(--red);border:1px solid #ffd6dc;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:.5px}
+.hero{padding:28px 4px 18px;position:relative}
+.hero h1{font-size:38px;line-height:1.18;margin:18px 0 10px;letter-spacing:-1px;font-weight:900}
+.hero h1 em{font-style:normal;color:var(--red);position:relative;white-space:nowrap}
+.hero h1 em:after{content:"";position:absolute;left:0;right:0;bottom:2px;height:8px;background:#ffe08a;z-index:-1;border-radius:4px;transform:rotate(-1deg)}
+.hero .sub{font-size:15px;line-height:1.7;color:var(--sub)}
+.hero .sub b{color:var(--ink)}
+.decor{position:absolute;right:-10px;top:8px;font-size:78px;opacity:.13;transform:rotate(12deg);pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-size:13px;color:#444;box-shadow:0 3px 10px rgba(0,0,0,.03)}
+.chip span{color:var(--red);font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px}
+.notice{margin-top:14px;background:#fff8ec;border:1px solid #ffe6bf;border-radius:16px;padding:14px 16px;font-size:12.5px;line-height:1.75;color:#8a6326}
+.notice b{color:#b46a00}
+.cta{display:block;width:100%;margin-top:22px;background:linear-gradient(135deg,var(--red),#ff5f45);color:#fff;border-radius:18px;padding:17px;font-size:17px;font-weight:900;letter-spacing:1px;box-shadow:0 12px 26px rgba(255,46,77,.28);transition:transform .15s}
+.cta:active{transform:scale(.98)}
+.cta.ghost{background:#fff;color:var(--red);border:1px solid #ffd0d7;box-shadow:none;margin-top:12px;font-size:14px;padding:14px}
+.footnote{text-align:center;font-size:11px;color:#aaa;margin-top:22px;line-height:1.7}
+
+/* 四位口令门 */
+.gate-hero{text-align:center;padding:74px 4px 10px}
+.gate-hero .lock{font-size:56px;line-height:1;margin-bottom:18px}
+.gate-hero h2{font-size:29px;line-height:1.4;margin:16px 0 8px;font-weight:900}
+.gate-hero h2 em{font-style:normal;color:var(--red)}
+.gate-hero p{font-size:13px;color:var(--sub);line-height:1.7;margin:0}
+.pin-row{display:flex;justify-content:center;gap:12px;margin:24px 0 10px}
+.pin{width:56px;height:66px;text-align:center;font-size:28px;font-weight:900;color:var(--red);background:#fff8f9;border:2px solid #ffd6dc;border-radius:15px;outline:none;caret-color:var(--red);transition:.18s}
+.pin:focus{border-color:var(--red);box-shadow:0 7px 20px rgba(255,46,77,.16)}
+.pin.filled{border-color:var(--red);background:#fff0f2}
+.pin-err{display:none;color:var(--red);font-size:12.5px;font-weight:800;margin:2px 0 4px}
+.pin-err.show{display:block}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.pin-row.shake{animation:shake .32s}
+
+/* quiz */
+.qhead{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
+.qhead .part{font-size:13px;font-weight:800;color:var(--red);max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qhead .count{font-size:12px;color:var(--sub);font-weight:700}
+.progress{height:7px;background:#f3e9e4;border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;transition:width .3s}
+.livebar{margin-top:12px;background:linear-gradient(135deg,#fff4f5,#fffaf2);border:1px solid #ffdde2;border-radius:14px;padding:11px 13px;display:flex;align-items:center;gap:12px}
+.livebar .live-main{flex:1;min-width:0}
+.livebar .live-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#8a6b5e}
+.livebar .live-top b{font-size:20px;color:var(--red);font-weight:900;line-height:1}
+.livebar .livetrack{height:6px;background:#f6e2e5;border-radius:99px;overflow:hidden;margin-top:7px}
+.livebar .livetrack i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#ffd76a,var(--red));border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.livebar .live-hint{font-size:10.5px;color:#b08d7d;white-space:nowrap;max-width:38%;text-align:right;line-height:1.4}
+.livebar .live-snark{font-size:11px;color:#c2455f;font-weight:800;margin-top:6px;line-height:1.4;min-height:15px}
+.bottomline-banner{display:none;margin-top:16px;background:#fff1e8;border:1.5px solid #ffb980;border-left:5px solid #ff7a3d;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.7;color:#8a4a16;font-weight:700}
+.bottomline-banner.show{display:block}
+.bottomline-banner b{color:#e04f00}
+.qgroup{display:inline-block;margin:22px 0 8px;font-size:11px;color:#a97b54;background:#fff3e8;padding:5px 10px;border-radius:8px;font-weight:700}
+.qtitle{font-size:21px;line-height:1.5;font-weight:900;margin:2px 0 18px}
+.options{display:flex;flex-direction:column;gap:11px}
+.opt{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;font-size:14px;line-height:1.55;color:#333;display:flex;gap:12px;align-items:flex-start;transition:.18s;box-shadow:0 3px 12px rgba(0,0,0,.02)}
+.opt .dot{flex:0 0 20px;height:20px;border-radius:50%;border:2px solid #ddd;margin-top:1px;position:relative}
+.opt:hover{border-color:#ffc2cb;background:#fffafa}
+.opt.selected{border-color:var(--red);background:#fff5f6;box-shadow:0 6px 18px rgba(255,46,77,.12)}
+.opt.selected .dot{border-color:var(--red)}
+.opt.selected .dot:after{content:"";position:absolute;inset:4px;background:var(--red);border-radius:50%}
+.qfoot{display:flex;gap:10px;margin-top:18px;justify-content:flex-start;align-items:center}
+.qfoot button{flex:0 0 auto;border-radius:99px;padding:10px 18px;font-size:13px;font-weight:800}
+.qtip{text-align:center;font-size:12px;color:#b3a6a8;margin-top:14px;letter-spacing:.5px;transition:.2s}
+.prev:disabled{opacity:.35}
+.prev{background:#fff;border:1px solid var(--line);color:#666}
+
+/* calc */
+.calc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:22vh}
+.loader{width:110px;height:110px;border-radius:50%;border:8px solid #ffe0e5;border-top-color:var(--red);animation:spin .9s linear infinite;margin-bottom:26px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.calc h2{font-size:22px;margin:0 0 8px}
+.calc p{color:var(--sub);font-size:13px;line-height:1.8}
+
+/* report */
+.result-top{text-align:center;padding:10px 0 4px}
+.result-top .small{font-size:12px;color:var(--sub);letter-spacing:2px;font-weight:700}
+.ring{width:190px;height:190px;margin:18px auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;background:conic-gradient(var(--red) 0deg,#ffd76a 0deg,#f3ece7 0deg)}
+.ring:before{content:"";position:absolute;inset:13px;background:#fff;border-radius:50%}
+.ring .inner{position:relative;z-index:1;text-align:center}
+.ring .num{font-size:52px;font-weight:900;line-height:1;color:var(--red)}
+.ring .pct{font-size:16px;font-weight:900;color:var(--red);margin-left:2px}
+.ring .lab{font-size:11px;color:var(--sub);margin-top:6px;letter-spacing:1px}
+.tier{font-size:23px;font-weight:900;margin:6px 0 6px}
+.tagline{font-size:14px;line-height:1.7;color:#555;max-width:92%;margin:0 auto}
+.roast{display:inline-block;margin:12px auto 0;background:#fff0f2;border:1px solid #ffc9d1;color:#c2455f;font-weight:900;font-size:13px;line-height:1.6;padding:8px 14px;border-radius:99px;max-width:94%}
+.story-card{margin-top:18px;background:linear-gradient(135deg,#fff1f4 0%,#fffaf0 100%);border:1px solid #ffd8e0;border-radius:20px;padding:18px;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(255,46,77,.07)}
+.story-card:after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,186,110,.18)}
+.story-kicker{font-size:11px;font-weight:900;color:#c2455f;letter-spacing:1px;position:relative;z-index:1}
+.story-headline{font-size:18px;line-height:1.5;font-weight:900;margin:8px 0 10px;position:relative;z-index:1}
+.story-body{font-size:13px;line-height:1.85;color:#5a4b4b;position:relative;z-index:1}
+.story-move{margin-top:12px;background:#fff;border-radius:12px;padding:11px 12px;font-size:12.5px;line-height:1.7;color:#6b5b3b;position:relative;z-index:1}
+.story-move b{color:#b46a00;margin-right:6px}
+.section-title{font-size:16px;font-weight:900;margin:26px 0 12px;display:flex;align-items:center;gap:8px}
+.section-title:before{content:"";width:4px;height:16px;background:var(--red);border-radius:2px}
+.bar{margin:12px 0}
+.bar .l{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
+.bar .l b{font-weight:800}
+.bar .track{height:9px;background:#f4eeea;border-radius:99px;overflow:hidden}
+.bar .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffcf5a,var(--red));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.insight{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;font-size:13.5px;line-height:1.8}
+.insight b{color:var(--red)}
+.tips{background:#fffaf0;border:1px solid #ffe8bd;border-radius:16px;padding:16px;counter-reset:tip}
+.tip-item{position:relative;padding-left:32px;margin:10px 0;font-size:13.5px;line-height:1.75;color:#5a4a2d}
+.tip-item:before{counter-increment:tip;content:counter(tip);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.share{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.share textarea{width:100%;border:0;resize:none;background:#faf7f5;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.7;color:#444;height:130px;outline:none}
+.share button{width:100%;margin-top:10px;background:#1d1d1f;color:#fff;border-radius:12px;padding:13px;font-weight:800;font-size:14px}
+.report-foot{display:flex;gap:10px;margin-top:18px}
+.report-foot button{flex:1;padding:13px;border-radius:13px;font-weight:800;font-size:14px}
+.again{background:#fff;border:1px solid var(--line);color:#666}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);background:rgba(29,29,31,.94);color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:88%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(min-width:521px){#app{box-shadow:0 0 60px rgba(0,0,0,.06);min-height:100vh}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="gate" class="screen active">
+    <div class="gate-hero">
+      <div class="lock">🔐</div>
+      <span class="badge">仅限已购买用户 · 请输入访问口令</span>
+      <h2>输入 4 位口令<br>解锁你的<em>大结果</em></h2>
+      <p>口令随购买信息一起发送，输入一次即可长期进入。</p>
+    </div>
+    <div class="card" style="margin-top:22px;text-align:center">
+      <div class="pin-row" id="pinRow">
+        <input class="pin" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="第1位">
+        <input class="pin" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="第2位">
+        <input class="pin" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="第3位">
+        <input class="pin" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="第4位">
+      </div>
+      <div class="pin-err" id="pinErr">口令不对，再试一次</div>
+      <button class="cta" id="gateBtn">解锁进入 →</button>
+      <div class="footnote">忘记口令？请联系卖家获取</div>
+    </div>
+  </section>
+
+  <section id="landing" class="screen">
+    <div class="hero">
+      <div class="decor">✨</div>
+      <span class="badge">🔥 小红书爆款 · 观念匹配测试</span>
+      <h1>你到底能不能<br>拿到<em>大结果</em></h1>
+      <div class="sub">不算命，也不看你八字。<br>68 道题，把你的底牌和底线拉出来对一遍账。</div>
+      <div class="chips">
+        <span class="chip">🎯 <span>68</span> 道灵魂拷问</span>
+        <span class="chip">💄 颜值权重 <span>NO.1</span></span>
+        <span class="chip">💰 金钱紧随其后</span>
+        <span class="chip">🧠 学历/家庭按档换算</span>
+        <span class="chip">🚫 对方底线＝<span>最低容忍度</span>，不是许愿</span>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:900;font-size:15px;margin-bottom:6px">报告里有什么？</div>
+      <div style="font-size:13px;line-height:1.9;color:#666">
+        ① 你的「大结果概率」，精确到小数点后两位<br>
+        ② 颜值、金钱、学历、家庭八张底牌的分数条<br>
+        ③ 你的择偶底线是在帮你，还是在拖你<br>
+        ④ 三条今天就能动手的开挂建议
+      </div>
+    </div>
+    <div class="notice">
+      <b>先说清楚：</b>这就是个自我复盘的乐子，不算命、不预判财运。它只对三件事：你想要多大、手里有几张牌、找对象卡在哪。数字高低没有好坏，看着乐呵就行。
+    </div>
+    <button class="cta" id="startBtn">开始测一测 →</button>
+    <div class="footnote">测试结果仅供娱乐参考 · 请理性看待</div>
+  </section>
+
+  <section id="quiz" class="screen">
+    <div class="qhead">
+      <div class="part" id="qPart">第一部分</div>
+      <div class="count" id="qCount">1 / 68</div>
+    </div>
+    <div class="progress"><i id="qProgress"></i></div>
+    <div class="livebar">
+      <div class="live-main">
+        <div class="live-top"><span>当前拿大结果概率</span><b id="liveProb">50%</b></div>
+        <div class="livetrack"><i id="liveFill"></i></div>
+        <div class="live-snark" id="liveSnark">先答一题，我看看你什么水平。</div>
+      </div>
+      <div class="live-hint" id="liveHint">已答 0 题<br>继续答，结果更准</div>
+    </div>
+    <div class="bottomline-banner" id="bottomBanner">⚠️ <b>这里是「最低容忍度」，不是许愿池！</b><br>选你能接受的<b>最差一档</b>。比这还差，你就压根不想跟他长期组队冲大结果。</div>
+    <div class="qgroup" id="qGroup">基础信息</div>
+    <div class="qtitle" id="qTitle">题目</div>
+    <div class="options" id="qOptions"></div>
+    <div class="qtip" id="tapTip">选完自动进下一题</div>
+    <div class="qfoot">
+      <button class="prev" id="prevBtn">← 上一题</button>
+    </div>
+  </section>
+
+  <section id="calc" class="screen">
+    <div class="calc">
+      <div class="loader"></div>
+      <h2>正在盘你的底牌…</h2>
+      <p>颜值、金钱、学历、家庭、底线容忍度<br>正在被翻来覆去地盘，别急，就几秒</p>
+    </div>
+  </section>
+
+  <section id="report" class="screen">
+    <div id="reportBody"></div>
+  </section>
+</div>
+
+
+<div id="toast"></div>
+
+<script>
+const QUESTIONS = [{"id":1,"part":"你心里，啥才算拿到「大结果」","group":"","title":"你心里大结果对应的家庭年净收入档位","type":"scale","options":[{"label":"50w以内（先把「不月光」写成年度成就）","value":1},{"label":"50～100w（小红书人均起步线）","value":2},{"label":"100～200w（朋友圈开始有人问你怎么做到的）","value":3},{"label":"200～500w（同学会座位自动往前挪）","value":4},{"label":"500w往上（一个小目标只是起步价）","value":5}],"sourceIndex":3},{"id":2,"part":"你心里，啥才算拿到「大结果」","group":"","title":"你心里大结果对应的家庭净资产档位","type":"scale","options":[{"label":"200～500w（先把首付这件事聊明白）","value":1},{"label":"500～1000w（可以开始挑城市了）","value":2},{"label":"1000～5000w（家族群里说话自带回声）","value":3},{"label":"5000w+（离「像雷军一样有钱」还远，但已经不用看余额）","value":4}],"sourceIndex":4},{"id":3,"part":"你心里，啥才算拿到「大结果」","group":"","title":"给自己冲大结果留多久时间窗口","type":"scale","options":[{"label":"2～3年，稳步推进（不急，先把地基打完）","value":1},{"label":"1～2年，加速冲刺（该起跳了）","value":2},{"label":"半年～1年，集中破局（准备收网）","value":3},{"label":"3～6个月，快速拿到结果（限时开冲）","value":4},{"label":"3个月以内，就要打出结果（明天就想上桌）","value":5}],"sourceIndex":5},{"id":4,"part":"盘点你的底牌｜自身条件自评","group":"基础信息","title":"所在城市层级","type":"scale","options":[{"label":"县城及以下","value":1},{"label":"普通地级市城市","value":2},{"label":"二线城市","value":3},{"label":"新一线城市","value":4},{"label":"一线","value":5}],"sourceIndex":8},{"id":5,"part":"盘点你的底牌｜自身条件自评","group":"基础信息","title":"年龄区间","type":"scale","options":[{"label":"35+岁+","value":1},{"label":"30～35岁","value":2},{"label":"28～30岁","value":3},{"label":"26～28岁","value":4},{"label":"25岁及以下","value":5}],"sourceIndex":9},{"id":6,"part":"盘点你的底牌｜自身条件自评","group":"基础信息","title":"是否离异","type":"choice","options":[{"label":"是","value":1},{"label":"否","value":2}],"sourceIndex":10},{"id":7,"part":"盘点你的底牌｜自身条件自评","group":"基础信息","title":"有无兄弟姐妹","type":"choice","options":[{"label":"有","value":1},{"label":"无","value":2}],"sourceIndex":11},{"id":8,"part":"盘点你的底牌｜自身条件自评","group":"基础信息","title":"你的恋爱次数","type":"scale","options":[{"label":"0次，母胎单身","value":1},{"label":"1～2次","value":2},{"label":"3～4次","value":3},{"label":"5～7次","value":4},{"label":"7次及以上","value":5}],"sourceIndex":12},{"id":9,"part":"盘点你的底牌｜自身条件自评","group":"原生家庭补充自评","title":"你的原生家庭是否离异","type":"scale","options":[{"label":"原生家庭完整，未离异","value":1},{"label":"父母离异，无矛盾拉扯","value":2},{"label":"父母离异，少量往来","value":3},{"label":"父母离异，长期激烈矛盾拉扯","value":4}],"sourceIndex":14},{"id":10,"part":"盘点你的底牌｜自身条件自评","group":"原生家庭补充自评","title":"你的父母是否有案底","type":"scale","options":[{"label":"无任何案底","value":1},{"label":"仅轻微过失、非刑事记录","value":2},{"label":"普通刑事记录","value":3},{"label":"有较重刑事案底","value":4}],"sourceIndex":15},{"id":11,"part":"盘点你的底牌｜自身条件自评","group":"外在硬件","title":"颜值气质等级","type":"scale","options":[{"label":"不好看，颜值是减分项（原相机是自拍最大的敌人）","value":0},{"label":"普通路人，长相平平（人群里自动隐身，五年被告白 ≤1 次）","value":1},{"label":"耐看顺眼，比大多数普通人好看（「隔壁班那个总被要微信的」，五年被告白 2～3 次）","value":2},{"label":"小美/小帅：有争议的班花班草（小范围有人夸好看，五年被告白 3～5 次）","value":3},{"label":"中美/中帅：公认班花班草（路上经常被搭讪，「这人可以出道」那一挂）","value":4},{"label":"大美/大帅：千里挑一（迪丽热巴 / 彭于晏那一挂，出片即上热门）","value":5},{"label":"顶美/顶帅：万里挑一（刘亦菲 / 金城武级别，随手发个颜值视频就能火）","value":6}],"sourceIndex":17},{"id":12,"part":"盘点你的底牌｜自身条件自评","group":"学历","title":"最高学历","type":"scale","options":[{"label":"大专及以下","value":1},{"label":"普本","value":2},{"label":"双一流（海外50–100）本科","value":3},{"label":"C9级名校（海外前50）本科","value":4},{"label":"TOP2（哈耶普斯麻牛剑）本科","value":5},{"label":"普硕","value":6},{"label":"双一流（海外50–100）硕士","value":7},{"label":"C9级名校（海外前50）硕士","value":8},{"label":"TOP2（哈耶普斯麻牛剑）硕士","value":9},{"label":"普博","value":10},{"label":"双一流（海外50–100）博士","value":11},{"label":"C9级名校（海外前50）博士","value":12},{"label":"TOP2（哈耶普斯麻牛剑）博士","value":13}],"sourceIndex":19},{"id":13,"part":"盘点你的底牌｜自身条件自评","group":"健康状况","title":"整体健康底子","type":"scale","options":[{"label":"有基础病，经常跑医院，没法长期扛压力","value":1},{"label":"有慢性病，需要长期调养，不能猛造","value":2},{"label":"偶尔小毛病，整体还行，常规上班没问题","value":3},{"label":"很少生病，体力精力在线","value":4},{"label":"身体倍棒，几乎不生病，续航超强","value":5}],"sourceIndex":21},{"id":14,"part":"盘点你的底牌｜自身条件自评","group":"收入、资产、异性转账礼物","title":"现在的岗位&江湖位置","type":"scale","options":[{"label":"工厂打工人","value":1},{"label":"普通企业职工","value":2},{"label":"普通个体户","value":3},{"label":"泛体制内工作人员","value":4},{"label":"体制内工作人员","value":5},{"label":"大厂员工（工牌一挂，相亲局自带滤镜）","value":6},{"label":"老板/行业大牛，自带话语权（走到哪儿都被喊「总」）","value":7}],"sourceIndex":23},{"id":15,"part":"盘点你的底牌｜自身条件自评","group":"收入、资产、异性转账礼物","title":"个人税后年收入","type":"scale","options":[{"label":"10w以内（转账前先看余额）","value":1},{"label":"10～20w（标准打工人天花板）","value":2},{"label":"20～40w（朋友圈里被喊「大佬」的那位）","value":3},{"label":"40～80w（大厂 P8 那一挂）","value":4},{"label":"80w以上（离「像雷军一样有钱」还差几个小目标，但已经不看余额）","value":5}],"sourceIndex":24},{"id":16,"part":"盘点你的底牌｜自身条件自评","group":"收入、资产、异性转账礼物","title":"可随时动用的活钱（存款+理财+股票）","type":"scale","options":[{"label":"5w以内，几乎没积蓄（余额是薛定谔的）","value":1},{"label":"5～20w","value":2},{"label":"20～50w","value":3},{"label":"50～150w","value":4},{"label":"150w+（随时全款提车，「说走就走」不用挑日子）","value":5}],"sourceIndex":25},{"id":17,"part":"盘点你的底牌｜自身条件自评","group":"收入、资产、异性转账礼物","title":"收到异性最大一笔转账/礼物金额","type":"scale","options":[{"label":"小于1000元（转账记录里最贵的是一杯奶茶）","value":1},{"label":"1000～5000元（收到过，但得翻聊天记录才想得起来）","value":2},{"label":"5000～10000元（一个包的钱，够说明问题了）","value":3},{"label":"1万～5万元（对方已经开始认真了）","value":4},{"label":"5万元以上（一出手就是别人半年工资，被追着转账那一挂）","value":5}],"sourceIndex":26},{"id":18,"part":"盘点你的底牌｜自身条件自评","group":"收入、资产、异性转账礼物","title":"房产情况（按价值+大小分级）","type":"scale","options":[{"label":"无房，也没计划买房（租房自由派，行李一收就能走）","value":1},{"label":"小户型老破小，总价100w以内（有瓦遮头）","value":2},{"label":"普通刚需自住，总价100–300w（标准上岸选手）","value":3},{"label":"品质自住，总价300–500w（进小区保安会点头）","value":4},{"label":"改善型住房，500w–1000w（进门先换鞋那种）","value":5},{"label":"价值很高的住宅，1000w+（汤臣一品那一挂，进门先过三道闸）","value":6}],"sourceIndex":27},{"id":19,"part":"盘点你的底牌｜自身条件自评","group":"收入、资产、异性转账礼物","title":"车子配置","type":"scale","options":[{"label":"没车，也不想买（地铁挺好，还能刷手机）","value":1},{"label":"便宜代步小车（能开就行，别问牌子）","value":2},{"label":"十几万家用常规款（卡罗拉那一挂，主打耐用）","value":3},{"label":"20-30w豪华品牌入门级别（34c级别，标比车贵）","value":4},{"label":"30w-50w豪华品牌中端级别（56e级别，谈事有底气）","value":5},{"label":"50w+豪华品牌旗舰车型（78s级别，下车自带 BGM）","value":6}],"sourceIndex":28},{"id":20,"part":"盘点你的底牌｜自身条件自评","group":"收入、资产、异性转账礼物","title":"负债压力程度","type":"scale","options":[{"label":"高风险负债，现金流紧绷，随时踩坑","value":1},{"label":"负债很重，每个月还款压力巨大","value":2},{"label":"正常房贷，压力可控","value":3},{"label":"小额负债，轻轻松松还完","value":4},{"label":"零负债，一身轻松","value":5}],"sourceIndex":29},{"id":21,"part":"盘点你的底牌｜自身条件自评","group":"原生家庭板块","title":"父母职业层级","type":"scale","options":[{"label":"父母失业","value":1},{"label":"普通职工家庭","value":2},{"label":"体制内+普通职工家庭 / 年入30–50w普通个体户","value":3},{"label":"体制内双职工家庭 / 年利润50–150w普通个体户","value":4},{"label":"年利润150w以上小型企业主 / 处级干部","value":5},{"label":"年利润1000w以上大型企业主 / 厅级干部以上（家里开会比你上班还正式）","value":6}],"sourceIndex":31},{"id":22,"part":"盘点你的底牌｜自身条件自评","group":"原生家庭板块","title":"爸妈养老储备&经济实力","type":"scale","options":[{"label":"养老没底，长期要你贴钱兜底","value":1},{"label":"勉强顾自己，生病就要找你出钱","value":2},{"label":"自给自足，不拖累你","value":3},{"label":"时不时可以小额补贴你","value":4},{"label":"家底厚实，能直接给钱给房托你一把","value":5}],"sourceIndex":32},{"id":23,"part":"盘点你的底牌｜自身条件自评","group":"原生家庭板块","title":"原生家庭氛围+父母认知","type":"scale","options":[{"label":"内耗大户、观念奇葩、疯狂插手你的事","value":1},{"label":"普通家庭，经常吵吵闹闹","value":2},{"label":"讲道理，但边界感一般","value":3},{"label":"通透懂事，尊重你的选择","value":4},{"label":"认知在线、有人脉，关键时刻给你指路搭桥","value":5}],"sourceIndex":33},{"id":24,"part":"盘点你的底牌｜自身条件自评","group":"原生家庭板块","title":"父母身体健康情况","type":"scale","options":[{"label":"重病/失能，长期需要大额照护","value":1},{"label":"多种慢性病，医疗支出不稳定","value":2},{"label":"有基础慢病，定期吃药，可控","value":3},{"label":"基本健康，偶尔体检小问题","value":4},{"label":"身体硬朗，很少就医","value":5}],"sourceIndex":34},{"id":25,"part":"盘点你的底牌｜自身条件自评","group":"原生家庭板块","title":"父母能给你的资源与人脉助力","type":"scale","options":[{"label":"不仅帮不上，还容易帮倒忙","value":1},{"label":"只能口头安慰，没有任何资源渠道","value":2},{"label":"有少量熟人，办小事方便","value":3},{"label":"本地圈子熟，能对接不少机会","value":4},{"label":"高层人脉资源多，关键时候能搭桥（一个电话解决你三个月的事）","value":5}],"sourceIndex":35},{"id":26,"part":"盘点你的底牌｜自身条件自评","group":"原生家庭板块","title":"父母消费&理财观念","type":"scale","options":[{"label":"透支借钱消费，盲目投资踩坑","value":1},{"label":"月光，没有储蓄意识","value":2},{"label":"保守存钱，只存银行","value":3},{"label":"稳健理财，懂得分散配置","value":4},{"label":"财商很高，擅长资产增值","value":5}],"sourceIndex":36},{"id":29,"part":"盘点你的底牌｜自身条件自评","group":"自身生活习惯","title":"赌博情况","type":"scale","options":[{"label":"有持续性赌博习惯","value":1},{"label":"偶尔小额棋牌娱乐（带钱）","value":2},{"label":"只玩不带钱棋牌娱乐","value":3},{"label":"几乎不参与","value":4},{"label":"完全不碰任何赌博类活动","value":5}],"sourceIndex":40},{"id":34,"part":"盘点你的底牌｜自身条件自评","group":"性格、精力、圈子、信誉","title":"自律+落地执行力","type":"scale","options":[{"label":"重度拖延，计划永远停在想法","value":1},{"label":"被动干活，不催不动","value":2},{"label":"本分做完分内事，不多折腾","value":3},{"label":"有规划，稳步朝着目标推进","value":4},{"label":"狠人自律，定好的事死磕落地","value":5}],"sourceIndex":46},{"id":37,"part":"盘点你的底牌｜自身条件自评","group":"性格、精力、圈子、信誉","title":"信誉靠谱度","type":"scale","options":[{"label":"失信/长期逾期，口碑翻车","value":1},{"label":"曾经逾期，已经结清","value":2},{"label":"偶尔晚还，没有不良黑记录","value":3},{"label":"按时履约，信用稳定","value":4},{"label":"口碑很好，别人愿意信任、跟你合作","value":5}],"sourceIndex":49},{"id":38,"part":"你的另一半底线｜低于这个直接pass","group":"基础信息底线","title":"对方所在城市层级最低底线","type":"scale","options":[{"label":"县城及以下（哪儿都能过，主打一个不挑）","value":1},{"label":"普通地级市","value":2},{"label":"二线城市（再往下就不考虑了）","value":3},{"label":"新一线城市（低于这档不谈）","value":4},{"label":"一线（起步就是一线，没得商量）","value":5}],"sourceIndex":53},{"id":39,"part":"你的另一半底线｜低于这个直接pass","group":"基础信息底线","title":"对方年龄底线（能接受最差一档）","type":"scale","options":[{"label":"35+岁+（年龄这题彻底不设限）","value":1},{"label":"30～35岁（能接受就算赢）","value":2},{"label":"28～30岁（常规区间）","value":3},{"label":"26～28岁（再大一点就犹豫）","value":4},{"label":"25岁及以下（卡得最死的一档）","value":5}],"sourceIndex":54},{"id":40,"part":"你的另一半底线｜低于这个直接pass","group":"基础信息底线","title":"对方是否离异","type":"choice","options":[{"label":"可以接受离异","value":1},{"label":"只接受未婚","value":2}],"sourceIndex":55},{"id":41,"part":"你的另一半底线｜低于这个直接pass","group":"基础信息底线","title":"对方有无兄弟姐妹","type":"choice","options":[{"label":"可以接受有兄弟姐妹","value":1},{"label":"要求无兄弟姐妹","value":2}],"sourceIndex":56},{"id":42,"part":"你的另一半底线｜低于这个直接pass","group":"基础信息底线","title":"对方恋爱次数接受上限","type":"scale","options":[{"label":"0次，母胎单身（要求对方白纸一张）","value":1},{"label":"1～2次（上限卡得很紧）","value":2},{"label":"3～4次（正常社交量）","value":3},{"label":"5～7次（经历丰富也 OK）","value":4},{"label":"7次及以上（过往一律不追究）","value":5}],"sourceIndex":57},{"id":43,"part":"你的另一半底线｜低于这个直接pass","group":"道德&违法底线","title":"是否接受对方有出轨/婚外情前科","type":"choice","options":[{"label":"完全不能接受，一次就出局","value":1},{"label":"看情况，可以谅解","value":2}],"sourceIndex":59},{"id":44,"part":"你的另一半底线｜低于这个直接pass","group":"道德&违法底线","title":"是否接受对方有行政处罚/犯罪案底","type":"choice","options":[{"label":"完全不能接受，任何案底都不行","value":1},{"label":"轻微记录可以接受","value":2}],"sourceIndex":60},{"id":45,"part":"你的另一半底线｜低于这个直接pass","group":"道德&违法底线","title":"是否接受对方习惯性撒谎、欺骗伴侣","type":"choice","options":[{"label":"完全不能接受，撒一次就结束","value":1},{"label":"看原因，可以包容","value":2}],"sourceIndex":61},{"id":46,"part":"你的另一半底线｜低于这个直接pass","group":"外在门槛底线","title":"对方身高最低接受标准","type":"scale","options":[{"label":"明显硬伤，很难接受","value":1},{"label":"稍微吃亏","value":2},{"label":"普通平均水平就行","value":3},{"label":"身高加分","value":4},{"label":"身高优势很突出","value":5}],"sourceIndex":63},{"id":47,"part":"你的另一半底线｜低于这个直接pass","group":"外在门槛底线","title":"对方颜值最低接受等级","type":"scale","options":[{"label":"不好看，颜值是减分项（看感觉，脸不参与打分）","value":0},{"label":"普通路人，长相平平（五年被告白 ≤1 次也行）","value":1},{"label":"耐看顺眼，比大多数普通人好看（「过得去就行」，五年被告白 2～3 次）","value":2},{"label":"小美/小帅：有争议的班花班草（小范围有人夸好看就行）","value":3},{"label":"中美/中帅：公认班花班草（路上得有人回头）","value":4},{"label":"大美/大帅：千里挑一（非迪丽热巴 / 彭于晏那一挂不谈）","value":5},{"label":"顶美/顶帅：万里挑一（非刘亦菲 / 金城武级别不谈，一眼亮眼那种）","value":6}],"sourceIndex":64},{"id":76,"part":"你的另一半底线｜低于这个直接pass","group":"外在门槛底线","title":"你对对方身材的底线接受程度","type":"scale","options":[{"label":"只接受精瘦、有训练痕迹的身材（彭于晏那一挂）","value":1},{"label":"匀称偏瘦，体型管理在线才行（自律感必须肉眼可见）","value":2},{"label":"普通身材，微胖也能接受（正常上班族那一挂）","value":3},{"label":"偏胖、不刻意管理体型也 OK（快乐优先）","value":4},{"label":"良子类型也照单全收，身材这题彻底不设限（味真足就行）","value":5}],"sourceIndex":100},{"id":48,"part":"你的另一半底线｜低于这个直接pass","group":"学历底线","title":"对方学历最低底线","type":"scale","options":[{"label":"大专及以下（学历这题不设线）","value":1},{"label":"普本（本科是底线）","value":2},{"label":"双一流（海外50–100）本科（学校牌子得在线）","value":3},{"label":"C9级名校（海外前50）本科（名校光环不能少）","value":4},{"label":"TOP2（哈耶普斯麻牛剑）本科（顶校本科起步）","value":5},{"label":"普硕（最低也得是硕士）","value":6},{"label":"双一流（海外50–100）硕士（学历牌子双在线）","value":7},{"label":"C9级名校（海外前50）硕士（名校硕士才够看）","value":8},{"label":"TOP2（哈耶普斯麻牛剑）硕士（顶校硕士起步）","value":9},{"label":"普博（博士是门槛）","value":10},{"label":"双一流（海外50–100）博士（学历天花板那一挂）","value":11},{"label":"C9级名校（海外前50）博士（非顶尖博士不谈）","value":12},{"label":"TOP2（哈耶普斯麻牛剑）博士（学术顶配，少一档都算将就）","value":13}],"sourceIndex":66},{"id":49,"part":"你的另一半底线｜低于这个直接pass","group":"健康底线","title":"对方健康底子最低底线","type":"scale","options":[{"label":"基础病多，常年跑医院，扛不住压力","value":1},{"label":"慢性病长期要调理，不能高强度拼事业","value":2},{"label":"小毛病偶尔有，正常上班没问题","value":3},{"label":"很少生病，体力在线","value":4},{"label":"身体素质很强，精力充沛","value":5}],"sourceIndex":68},{"id":50,"part":"你的另一半底线｜低于这个直接pass","group":"收入、礼物、家底、负债底线","title":"对方岗位层级最低底线","type":"scale","options":[{"label":"工厂打工人（岗位不挑，人在就行）","value":1},{"label":"普通企业职工（有份正经工作就行）","value":2},{"label":"普通个体户（自己做点事也 OK）","value":3},{"label":"泛体制内工作人员（稳定感要有）","value":4},{"label":"体制内工作人员（编制是最低线）","value":5},{"label":"大厂员工（工牌得拿得出手）","value":6},{"label":"老板/行业大牛，自带话语权（非「总」不谈）","value":7}],"sourceIndex":70},{"id":51,"part":"你的另一半底线｜低于这个直接pass","group":"收入、礼物、家底、负债底线","title":"对方税后年收入最低底线","type":"scale","options":[{"label":"10w以内（收入这题不设线，人靠谱就行）","value":1},{"label":"10～20w","value":2},{"label":"20～40w","value":3},{"label":"40～80w","value":4},{"label":"80w以上（「像雷军一样有钱」起步，少一分都算将就）","value":5}],"sourceIndex":71},{"id":52,"part":"你的另一半底线｜低于这个直接pass","group":"收入、礼物、家底、负债底线","title":"对方活钱存款最低底线","type":"scale","options":[{"label":"5w以内/不要求有存款","value":1},{"label":"5～20w（有点底子就行）","value":2},{"label":"20～50w（得能扛点事）","value":3},{"label":"50～150w（现金流不能虚）","value":4},{"label":"150w+","value":5}],"sourceIndex":72},{"id":53,"part":"你的另一半底线｜低于这个直接pass","group":"收入、礼物、家底、负债底线","title":"对方房产最低底线（按价值大小）","type":"scale","options":[{"label":"无房，也没计划买房（一起租房也能开局）","value":1},{"label":"小户型老破小，总价100w以内（有套房就算数）","value":2},{"label":"普通刚需自住，总价100–300w（刚需是底线）","value":3},{"label":"品质自住，总价300–500w（住得舒服才算）","value":4},{"label":"改善型住房，500w–1000w（起步就得改善）","value":5},{"label":"价值很高的住宅，1000w+（非汤臣一品那一挂不谈）","value":6}],"sourceIndex":73},{"id":54,"part":"你的另一半底线｜低于这个直接pass","group":"收入、礼物、家底、负债底线","title":"对方车子最低底线","type":"scale","options":[{"label":"没车，也不想买（车这题不设线）","value":1},{"label":"便宜代步小车（能开就行）","value":2},{"label":"十几万家用常规款（家用款是底线）","value":3},{"label":"20-30w豪华品牌入门级别（34c级别）（BBA 入门起步）","value":4},{"label":"30w-50w豪华品牌中端级别（56e级别）（中端豪华才够看）","value":5},{"label":"50w+豪华品牌旗舰车型（78s级别）（非旗舰不谈）","value":6}],"sourceIndex":74},{"id":55,"part":"你的另一半底线｜低于这个直接pass","group":"收入、礼物、家底、负债底线","title":"对方负债最高容忍度（等级越低负债越坑）","type":"scale","options":[{"label":"大额高风险负债，现金流炸雷","value":1},{"label":"负债很重，还款压力巨大","value":2},{"label":"正常房贷，压力适中","value":3},{"label":"小额负债，轻松还清","value":4},{"label":"零负债","value":5}],"sourceIndex":75},{"id":56,"part":"你的另一半底线｜低于这个直接pass","group":"同住与原生家庭底线","title":"是否接受婚后和对方父母同住","type":"scale","options":[{"label":"完全不接受长期同住","value":1},{"label":"可以接受短期暂住（逢年过节）","value":2},{"label":"可以接受阶段性同住，过渡期","value":3},{"label":"可以接受同住，分开房间","value":4},{"label":"同住完全无所谓","value":5}],"sourceIndex":78},{"id":57,"part":"你的另一半底线｜低于这个直接pass","group":"同住与原生家庭底线","title":"是否接受对方原生家庭离异","type":"scale","options":[{"label":"完全不能接受，必须家庭完整","value":1},{"label":"可以接受离异但无矛盾拉扯","value":2},{"label":"可以接受离异，有少量往来","value":3},{"label":"可以接受离异，来往较多","value":4},{"label":"完全无所谓，家里什么情况都行","value":5}],"sourceIndex":79},{"id":58,"part":"你的另一半底线｜低于这个直接pass","group":"同住与原生家庭底线","title":"是否接受对方父母有案底","type":"scale","options":[{"label":"完全不能接受，一点记录都不行","value":1},{"label":"仅轻微过失、非刑事可以接受","value":2},{"label":"可以接受刑事记录，不影响小家庭","value":3},{"label":"无所谓，父母那边不参与打分","value":4}],"sourceIndex":80},{"id":59,"part":"你的另一半底线｜低于这个直接pass","group":"同住与原生家庭底线","title":"对方父母职业层级最低接受档","type":"scale","options":[{"label":"父母失业（家庭背景不设线）","value":1},{"label":"普通职工家庭（普通家庭就行）","value":2},{"label":"体制内+普通职工家庭 / 年入30–50w普通个体户（得有点稳定底子）","value":3},{"label":"体制内双职工家庭 / 年利润50–150w普通个体户（双职工或小店主起步）","value":4},{"label":"年利润150w以上小型企业主 / 处级干部（家里得有点分量）","value":5},{"label":"年利润1000w以上大型企业主 / 厅级干部以上","value":6}],"sourceIndex":81},{"id":60,"part":"你的另一半底线｜低于这个直接pass","group":"同住与原生家庭底线","title":"对方爸妈养老压力底线","type":"scale","options":[{"label":"养老没保障，要你们长期出钱填坑","value":1},{"label":"勉强自保，生病就要你们补贴","value":2},{"label":"自给自足，不拖累小家庭","value":3},{"label":"偶尔可以小额帮衬你们","value":4},{"label":"家底足，能大额支援小家庭","value":5}],"sourceIndex":82},{"id":61,"part":"你的另一半底线｜低于这个直接pass","group":"同住与原生家庭底线","title":"对方家里风气底线","type":"scale","options":[{"label":"内耗狂魔、观念奇葩、疯狂干涉小家","value":1},{"label":"矛盾多，经常吵架","value":2},{"label":"讲道理，边界感一般","value":3},{"label":"明事理，尊重你们的决定","value":4},{"label":"认知在线，还能给你们搭人脉资源","value":5}],"sourceIndex":83},{"id":62,"part":"你的另一半底线｜低于这个直接pass","group":"同住与原生家庭底线","title":"对方父母身体健康底线","type":"scale","options":[{"label":"重病/失能，需要长期大额照护","value":1},{"label":"多种慢性病，医疗开销不确定","value":2},{"label":"慢病可控，定期复查吃药","value":3},{"label":"基本健康，偶有小问题","value":4},{"label":"身体硬朗，几乎不用操心","value":5}],"sourceIndex":84},{"id":63,"part":"你的另一半底线｜低于这个直接pass","group":"同住与原生家庭底线","title":"对方父母能提供资源助力底线","type":"scale","options":[{"label":"帮不上忙，还容易添乱","value":1},{"label":"只能口头安慰，无资源渠道","value":2},{"label":"少量熟人，小事好沟通","value":3},{"label":"本地圈子不错，能对接机会","value":4},{"label":"人脉质量高，关键时刻能托一把","value":5}],"sourceIndex":85},{"id":64,"part":"你的另一半底线｜低于这个直接pass","group":"同住与原生家庭底线","title":"对方父母理财消费观念底线","type":"scale","options":[{"label":"爱借钱透支、乱投资踩坑","value":1},{"label":"月光，没有储蓄习惯","value":2},{"label":"只敢存银行，保守存钱","value":3},{"label":"稳健理财，懂得分散配置（别乱踩坑就行）","value":4},{"label":"财商在线，擅长资产增值","value":5}],"sourceIndex":86},{"id":65,"part":"你的另一半底线｜低于这个直接pass","group":"生活习惯、性格、认知、相处底线","title":"对方抽烟接受底线","type":"scale","options":[{"label":"完全不能接受任何抽烟","value":1},{"label":"可以接受偶尔抽，不在家里抽","value":2},{"label":"可以接受日常少量抽烟","value":3},{"label":"可以接受经常抽烟","value":4},{"label":"抽烟情况无所谓","value":5}],"sourceIndex":88},{"id":66,"part":"你的另一半底线｜低于这个直接pass","group":"生活习惯、性格、认知、相处底线","title":"对方饮酒接受底线","type":"scale","options":[{"label":"完全不能接受喝酒","value":1},{"label":"仅应酬少量浅酌，不酗酒","value":2},{"label":"可以接受日常小酌","value":3},{"label":"可以接受经常喝酒","value":4},{"label":"喝酒情况无所谓","value":5}],"sourceIndex":89},{"id":67,"part":"你的另一半底线｜低于这个直接pass","group":"生活习惯、性格、认知、相处底线","title":"对方赌博接受底线","type":"scale","options":[{"label":"完全不能接受，沾一次就出局（过年打牌都算）","value":1},{"label":"只接受过年亲戚局那种，输赢当彩头","value":2},{"label":"小额娱乐可以，别上头就行","value":3},{"label":"有赌博习惯也能接受（只要心态稳得住）","value":4},{"label":"完全无所谓，赌不赌不影响我看人","value":5}],"sourceIndex":90},{"id":68,"part":"你的另一半底线｜低于这个直接pass","group":"生活习惯、性格、认知、相处底线","title":"对方纹身接受底线","type":"scale","options":[{"label":"完全不能接受任何纹身","value":1},{"label":"可以接受隐蔽位置小纹身","value":2},{"label":"可以接受多处小纹身","value":3},{"label":"可以接受大面积纹身","value":4},{"label":"纹身情况无所谓","value":5}],"sourceIndex":91},{"id":69,"part":"你的另一半底线｜低于这个直接pass","group":"生活习惯、性格、认知、相处底线","title":"对方身体精力底线","type":"scale","options":[{"label":"底子差，扛不住压力，容易出状况","value":1},{"label":"稍微忙一点就透支","value":2},{"label":"正常上班强度没问题","value":3},{"label":"可以阶段性一起冲目标","value":4},{"label":"精力旺盛，抗造能一起搞事业","value":5}],"sourceIndex":92},{"id":70,"part":"你的另一半底线｜低于这个直接pass","group":"生活习惯、性格、认知、相处底线","title":"对方情绪稳定底线","type":"scale","options":[{"label":"负能量炸弹，长期消耗你","value":1},{"label":"经常情绪爆炸，很久缓不过来","value":2},{"label":"偶尔emo内耗，可以自己调整","value":3},{"label":"情绪稳定，很少发疯","value":4},{"label":"心态巨稳，几乎不内耗","value":5}],"sourceIndex":93},{"id":71,"part":"你的另一半底线｜低于这个直接pass","group":"生活习惯、性格、认知、相处底线","title":"对方自律执行力底线","type":"scale","options":[{"label":"重度摆烂拖延，啥事推不动","value":1},{"label":"被动干活，不催不动（能推一下动一下就 OK）","value":2},{"label":"顾好自己分内事，不求上进","value":3},{"label":"有规划，稳步往前跑","value":4},{"label":"狠人自律，愿意一起死磕目标","value":5}],"sourceIndex":94},{"id":72,"part":"你的另一半底线｜低于这个直接pass","group":"生活习惯、性格、认知、相处底线","title":"对方沟通相处底线","type":"scale","options":[{"label":"爱撒谎、冷暴力、遇事直接消失","value":1},{"label":"回避矛盾，不爱沟通","value":2},{"label":"能聊，但很容易吵起来","value":3},{"label":"愿意冷静坐下来解决矛盾","value":4},{"label":"会换位思考，沟通舒服高效","value":5}],"sourceIndex":95},{"id":73,"part":"你的另一半底线｜低于这个直接pass","group":"婚恋长期共识底线","title":"生育观念匹配底线","type":"scale","options":[{"label":"想法完全对立，根本没法商量","value":1},{"label":"分歧很大，很难谈拢","value":2},{"label":"有分歧，但愿意慢慢折中","value":3},{"label":"大方向一致，细节可以商量","value":4},{"label":"生育想法完全对齐","value":5}],"sourceIndex":97},{"id":74,"part":"你的另一半底线｜低于这个直接pass","group":"婚恋长期共识底线","title":"家庭分工底线（搞钱+家务+带娃）","type":"scale","options":[{"label":"只想躺平甩锅，所有压力全丢给你","value":1},{"label":"只愿意承担一点点责任","value":2},{"label":"各担一部分，普通搭伙","value":3},{"label":"一起扛经济压力，也分担家庭琐事","value":4},{"label":"主动分担，愿意一起为目标使劲","value":5}],"sourceIndex":98},{"id":75,"part":"你的另一半底线｜低于这个直接pass","group":"婚恋长期共识底线","title":"你对伴侣能不能给你加持资源的底线","type":"scale","options":[{"label":"无所谓，拉低我的圈层也OK","value":1},{"label":"不拉胯就行，不指望对方带来资源","value":2},{"label":"圈子水平跟我差不多就可以","value":3},{"label":"能交换信息，偶尔带来机会","value":4},{"label":"能带来高质量人脉、资源，强强联合","value":5}],"sourceIndex":99}];
+const ANS_KEY='dag_answers_v1';
+const GATE_KEY='dag_gate_v1', GATE_CODE='0901';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const norm=(v,min,max)=>max===min?.5:clamp((v-min)/(max-min),0,1);
+const inv=(v,min,max)=>1-norm(v,min,max);
+const n5=v=>norm(v,1,5), n6=v=>norm(v,1,6), n4=v=>norm(v,1,4);
+const i5=v=>inv(v,1,5), i6=v=>inv(v,1,6), i4=v=>inv(v,1,4);
+// 岗位：大厂只比体制内高一点点，老板/大牛仍为顶档
+const JOB_SCORE={1:0,2:.18,3:.35,4:.60,5:.78,6:.82,7:1};
+const jobScore=v=>JOB_SCORE[v]??.5;
+const jobInv=v=>1-jobScore(v);
+// 颜值气质 0~6 档：第 2 档「耐看顺眼」是中性线，不扣也不加；顶档仍为满分
+const LOOK_SCORE={0:0,1:.35,2:.5,3:.64,4:.78,5:.90,6:1};
+const lookScore=v=>LOOK_SCORE[v]??.5;
+const EDU=[0,1,2,3,4]; // degree index baseline, filled below
+const EDU_MAP={
+ 1:{d:0,s:0},2:{d:1,s:0},3:{d:1,s:1},4:{d:1,s:2},5:{d:1,s:3},
+ 6:{d:2,s:0},7:{d:2,s:1},8:{d:2,s:2},9:{d:2,s:3},
+ 10:{d:3,s:0},11:{d:3,s:1},12:{d:3,s:2},13:{d:3,s:3}
+};
+// 学校档次每升一档 = 13 分，介于一个学位档次(10)与两个学位档次(20)之间
+const eduScore=v=>{const e=EDU_MAP[v]||{d:0,s:0};return (e.d*10+e.s*13)/69;};
+
+const SELF_W={looks:15,money:10,education:7,family:5,health:2,habits:3,capability:4,basics:2};
+const TOL_W={looks:12,money:4,eduFamily:5,bigFlaws:9,other:3};
+const SELF_LABEL={looks:'颜值气质',money:'金钱资产',education:'学历底牌',family:'原生家庭',health:'健康续航',habits:'生活习惯',capability:'性格/圈子/信誉',basics:'基础盘'};
+const TOL_LABEL={looks:'颜值最低容忍',money:'金钱最低容忍',eduFamily:'学历/家庭最低容忍',bigFlaws:'大缺点最低容忍',other:'其他最低容忍'};
+const SELF_ICON={looks:'💄',money:'💰',education:'🎓',family:'🏠',health:'⚡',habits:'🌙',capability:'🧠',basics:'🧩'};
+const TOL_ICON={looks:'👀',money:'💸',eduFamily:'📚',bigFlaws:'🚫',other:'⚖️'};
+
+const selfFeed={
+ // 第17题转账礼物、第19题车子已拆为独立百分点加成（上限 2 / 2）
+ looks:[{id:11,fn:lookScore,w:1}],
+ money:[
+  {id:14,fn:jobScore,w:.20},{id:15,fn:n5,w:.05},{id:16,fn:n5,w:.04},
+  {id:18,fn:n6,w:.10},{id:20,fn:n5,w:.08}
+ ],
+ education:[{id:12,fn:eduScore}],
+ family:[
+  {id:21,fn:n6,w:.12},{id:22,fn:n5,w:.11},{id:23,fn:n5,w:.16},{id:24,fn:n5,w:.12},
+  {id:25,fn:n5,w:.16},{id:26,fn:n5,w:.11},{id:9,fn:i4,w:.11},{id:10,fn:i4,w:.11}
+ ],
+ health:[{id:13,fn:n5}],
+ habits:[{id:29,fn:n5}],
+ capability:[{id:34,fn:n5},{id:37,fn:n5}],
+ basics:[
+  {id:4,fn:n5,w:.08},{id:5,fn:n5,w:.22},{id:6,fn:v=>v===2?1:0,w:.22},
+  {id:7,fn:v=>v===2?.55:.45,w:.16},{id:8,fn:v=>[0,.35,.5,.6,.5,.4][v]||.5,w:.32}
+ ]
+};
+const tolFeed={
+ looks:[{id:47,fn:v=>1-lookScore(v)}],
+ money:[
+  {id:50,fn:jobInv,w:.07},{id:51,fn:i5,w:.06},{id:52,fn:i5,w:.05},
+  {id:53,fn:i6,w:.07},{id:54,fn:i6,w:.04},{id:55,fn:i5,w:.05}
+ ],
+ eduFamily:[
+  {id:48,fn:v=>1-eduScore(v),w:.32},{id:59,fn:i6,w:.05},{id:60,fn:i5,w:.04},
+  {id:61,fn:i5,w:.09},{id:62,fn:i5,w:.10},{id:63,fn:i5,w:.06},{id:64,fn:i5,w:.08}
+ ],
+ // 雷点二选一（40/41/43/44/45）已拆为独立百分点，不参与维度计分
+ bigFlaws:[
+  {id:57,fn:n5,w:.14},{id:58,fn:n4,w:.16},{id:67,fn:n5,w:.18},{id:72,fn:n5,w:.18}
+ ],
+ other:[
+  {id:38,fn:i5,w:.02},
+  {id:42,fn:n5,w:.06},{id:46,fn:i5,w:.06},{id:49,fn:i5,w:.06},
+  {id:56,fn:n5,w:.06},{id:65,fn:n5,w:.06},{id:66,fn:n5,w:.06},{id:68,fn:n5,w:.06},
+  {id:69,fn:i5,w:.06},{id:70,fn:n5,w:.06},{id:71,fn:i5,w:.06},
+  {id:73,fn:i5,w:.06},{id:74,fn:i5,w:.06},{id:75,fn:i5,w:.04}
+ ]
+};
+function catScore(feed,ans){
+  let sum=0,wsum=0;
+  feed.forEach(f=>{const v=ans[f.id];if(v===undefined||v===null)return;const w=f.w||1;sum+=clamp(f.fn(Number(v)),0,1)*w;wsum+=w;});
+  return wsum?sum/wsum:.5;
+}
+function computeResult(ans){
+  const s={},t={};
+  Object.keys(selfFeed).forEach(k=>s[k]=catScore(selfFeed[k],ans));
+  Object.keys(tolFeed).forEach(k=>t[k]=catScore(tolFeed[k],ans));
+  let selfTotal=0;Object.keys(SELF_W).forEach(k=>selfTotal+=SELF_W[k]*(s[k]-.5)*2);
+  let tolTotal=0;Object.keys(TOL_W).forEach(k=>tolTotal+=TOL_W[k]*(t[k]-.5)*2);
+  // 前两题未答时保持初始概率，目标档位变化直接影响结果
+  const a1=ans[1]===undefined?2:Number(ans[1]);
+  const a2=ans[2]===undefined?2:Number(ans[2]);
+  const a3=ans[3]===undefined?3:Number(ans[3]);
+  const urgency=norm(a3,1,5);
+  const ambAdj=-2*(urgency-.5)*2; // 时间窗口权重按要求降一半
+  let selfW=0,selfS=0;Object.keys(SELF_W).forEach(k=>{selfW+=SELF_W[k];selfS+=SELF_W[k]*s[k]});
+  let tolW=0,tolS=0;Object.keys(TOL_W).forEach(k=>{tolW+=TOL_W[k];tolS+=TOL_W[k]*t[k]});
+  const selfComp=selfS/selfW, strict=1-tolS/tolW;
+  const gap=selfComp-strict;
+  const matchAdj=4.5*Math.tanh(gap*3);
+  const total=selfTotal+tolTotal+ambAdj+matchAdj;
+  // 初始概率固定 50%：目标定得越高，概率扣得越多
+  const goalPP=(2-a1)*3+(2-a2)*3;
+  // 雷点二选一：能接受直接 +5 个百分点；40/41 选1=能接受，43/44/45 选2=能接受
+  const redFlagPP=[[40,1],[41,1],[43,2],[44,2],[45,2]].reduce((sum,[id,accept])=>sum+(ans[id]===accept?5:0),0);
+  // 颜值客观分：第17题异性转账/礼物，全档最多 +2 个百分点
+  const giftPP=ans[17]===undefined?0:clamp((Number(ans[17])-1)/4,0,1)*2;
+  // 车子配置：第19题，全档最多 +2 个百分点
+  const carPP=ans[19]===undefined?0:clamp((Number(ans[19])-1)/5,0,1)*2;
+  // 对方年龄底线：35+ 和 30～35 都算放行，各 +3 个百分点
+  const ageTolPP=([1,2].includes(Number(ans[39]))?3:0);
+  // 对方身材底线：越不挑越加分，良子类型档直接 +5 个百分点
+  const BODY_PP={1:0,2:1,3:2,4:3.5,5:5};
+  const bodyPP=BODY_PP[Number(ans[76])]||0;
+  const baseP=0.01+99.98*(1+Math.tanh(total/20))/2;
+  const probability=clamp(Math.round((baseP+goalPP+redFlagPP+giftPP+carPP+ageTolPP+bodyPP)*100)/100,0.01,99.99);
+  return {probability,total,baseP,goalPP,redFlagPP,giftPP,carPP,ageTolPP,bodyPP,ambAdj,selfComp,strict,gap,selfScores:s,tolScores:t,urgency};
+}
+// 每 5% 一档，共 20 档；99.99% 与 0.01% 单独写两个极端档
+const EXTREME_TOP={name:'99.99% · 系统已跪',live:'这数已经是系统在给你磕头了。',tagline:'剩下那 0.01% 只可能是你临时想不开。牌面、底线、运气全在一条线上，别人卷三年，你一出场就在终点摆拍。'};
+const EXTREME_BOTTOM={name:'0.01% · 宇宙级彩蛋',live:'全网能测出这个数的，一只手数得过来。',tagline:'要不要顺手买张彩票，中不中另说，反正你对低概率这件事已经很熟了。真翻身那天记得回来截图，这条记录够你吹十年。'};
+const TIERS=[
+ {min:95,name:'95%+ · 系统给你让座',live:'别看了，结果自己长腿往你这边跑。',tagline:'牌好得有点不像话。你现在的难题不是能不能成，是成了之后怎么体面地面对当年看不上你的人。'},
+ {min:90,name:'90% · 开挂显化中',live:'贵人已经在楼下等你了。',tagline:'这条路有人替你走过一遍，你只要别自己往沟里拐。想低调？你这配置藏不住。'},
+ {min:85,name:'85% · 天选苗子',live:'你缺的不是机会，是别瞎挑。',tagline:'该有的牌基本都在手里，剩下的看谁先开口。挑人可以，挑到把贵人挑没了就亏大了。'},
+ {min:80,name:'80% · 稳稳上桌',live:'这局你有座位，还是靠里那个。',tagline:'坐下就有人给你倒茶的水平。别老说自己不行，这话从你嘴里出来像凡尔赛。'},
+ {min:75,name:'75% · 顺风局',live:'风都吹到脸上了，还愣着？',tagline:'差最后一下。往前挪一步，明年同学会的座次表就得重排。'},
+ {min:70,name:'70% · 预备爆',live:'再补一块短板，朋友圈就有人私信你怎么搞的了。',tagline:'属于某天突然就起来了的那种人。别慌也别停，你现在正处在别人看不懂的阶段。'},
+ {min:65,name:'65% · 有点东西',live:'人已经在门口了，就是不肯推。',tagline:'想了三个月还在想。友情提示：再想下去要收咨询费了。'},
+ {min:60,name:'60% · 稳中带爆',live:'不靠爆发，靠熬。',tagline:'熬得住的人最后都挺能打。别人追风口，你等风停，风停之后地是你的。'},
+ {min:55,name:'55% · 分水岭上',live:'往上一步是故事，往下一步是日记。',tagline:'最尴尬的一档。谁都能拉你一把，谁也都能拽你一下，方向别交给运气。'},
+ {min:50,name:'50% · 薛定谔本薛',live:'今晚努力一下就上去了，躺平就掉下来。',tagline:'一半人卡在这儿。箱子还没开，连系统都不敢替你说好话。'},
+ {min:45,name:'45% · 差一口气',live:'牌不烂，就是漏风。',tagline:'差半步上桌，半步最容易踩空。先把最漏的那块堵上，别急着梭哈。'},
+ {min:40,name:'40% · 加载中',live:'信号两格，先别刷视频了。',tagline:'底牌平平，好在你对自己还算诚实。补短板这事越早干越值钱。'},
+ {min:35,name:'35% · 原地蓄力',live:'它在前面招手，你在原地系鞋带。',tagline:'劲儿全花在内耗上了。把这股劲转成积累，这一档冲上去的人反而最猛。'},
+ {min:30,name:'30% · 困难模式',live:'难度调高了，没说不给过。',tagline:'开局确实硬。好消息是这档每补一分都算数，你涨得比谁都快。'},
+ {min:25,name:'25% · 副本进行中',live:'最终 BOSS 是你自己设的。',tagline:'门槛设成通关 Boss，难怪没人进来。松一格试试，世界立刻友好。'},
+ {min:20,name:'20% · 逆风开局',live:'牌烂，但嘴还挺硬。',tagline:'看着扎心，其实全是上升空间。先戒一个最拖后腿的习惯，剧情就能翻页。'},
+ {min:15,name:'15% · 彩蛋级',live:'低是低了点，响了能上热搜。',tagline:'系统都准备好安慰奖了，你还在憋大招。真成了那天，评论区全是问号。'},
+ {min:10,name:'10% · 地狱体验卡',live:'至少这份报告比你的人生更敢说。',tagline:'体验卡不是判决书。目标收一档，底线松一格，路立刻宽一半。'},
+ {min:5,name:'5% · 传说入口',live:'这数字不像概率，像伏笔。',tagline:'低到这个份上反而轻松。所有人都说不可能，你成一次就是名场面。'},
+ {min:0,name:'0% · 系统沉默',live:'系统看完你的牌，把难度改成了地狱。',tagline:'别被数字劝退。这档的成长曲线最陡，你补一块，数字跳一格。'}
+];
+const tierOf=p=>p>=99.99?EXTREME_TOP:(p<=0.01?EXTREME_BOTTOM:(TIERS.find(t=>p>=t.min)||TIERS[TIERS.length-1]));
+// 十套预设剧本：按真实作答结果匹配，每份报告只走其中一套
+const STORY_TEMPLATES=[
+ {key:'full',name:'天选满配局',when:r=>r.probability>=95&&r.selfScores.looks>=.8,
+  headline:'大结果追着你跑，你还回头问它累不累。',
+  body:'颜值自评和那笔转账说的是同一件事：你这张牌在市场上是稀缺货。钱、学历、家庭全都没拖后腿，底线又放得开，这套配置进哪个局都是直接走 VIP 通道。',
+  move:'别测了，去干活。你现在唯一的风险是把自己低调成一个路人。'},
+ {key:'ambitious',name:'野心超载型',when:r=>r.goalPP<=-9,
+  headline:'你想去的地方，比你现在站的位置高了三层楼。',
+  body:'目标直接顶格拉满，难度当然跟着拉满。这不是泼冷水，是报表如实写：手里这副牌，暂时接不住嘴上的价。差的是时间，命倒是没差。',
+  move:'把终点切成两段。先拿一个够得着的中结果，站上去再回头看，那个大结果没那么远。'},
+ {key:'strict',name:'门槛太高型',when:r=>r.gap<-.15,
+  headline:'择偶线画在天花板，自己还在爬楼梯。',
+  body:'你对别人的要求跑得比自己条件快。每说一句"这个不行"，系统就悄悄扣你一分。不是你不够好，是你把队友的标准定成了最终 BOSS。',
+  move:'最硬的三条底线各松一格，你会发现能选的人突然多了一倍。'},
+ {key:'looks',name:'颜值硬通货型',when:r=>r.selfScores.looks>=.8&&r.selfScores.looks>r.selfScores.money+.15,
+  headline:'这张脸已经替你赚过钱了，别装不知道。',
+  body:'自评和那笔转账在互相作证：颜值是你手里最稀缺的一张牌。钱和学历只要不拖后腿，大结果对你就是个排期问题。',
+  move:'别拿脸去换心动。换资源、换入场券、换那扇本来不对你开的门。'},
+ {key:'money',name:'现金流的胜利',when:r=>r.selfScores.money>=.8,
+  headline:'风口还没来，你自己就是风口。',
+  body:'收入和资产把底盘焊死了。底线别太离谱、目标别一步登天，这事对你就是时间问题，不是概率问题。',
+  move:'钱这张牌最怕被一段消耗型关系磨平。趁现在换成圈子、节奏和长期资产。'},
+ {key:'redflags',name:'雷点清零型',when:r=>r.redFlagPP>=20,
+  headline:'你这哪是找对象，你这是给队友发免死金牌。',
+  body:'出轨前科、案底、习惯性撒谎，全给你翻篇了。你大概是真信"人会变"这三个字。这份松弛在模型里就是硬通货，一路把概率往上顶。',
+  move:'松弛是你的优势，但别松成没有线。留一条关于尊重和忠诚的，够筛人了。'},
+ {key:'noredflag',name:'零容忍守卫',when:r=>r.redFlagPP===0,
+  headline:'雷区大到能停飞机，队友还没进场就被吓跑了。',
+  body:'五道雷一道不放行，你要的安全感确实高。这没错，可选范围被砍到很窄也是真的，系统只能保守给分。',
+  move:'挑一条最不严重的试着放行。池子立刻大一圈，天也不会塌。'},
+ {key:'lowgoal',name:'佛系稳赢型',when:r=>r.goalPP>0,
+  headline:'终点定在够得着的地方，反而最先到。',
+  body:'目标定得低，在系统眼里是性价比最高的选择。底牌只要在线，这类目标基本是囊中之物，稳稳拿下。',
+  move:'拿到第一个结果就往上抬一档。一级一级跳，比一步登天稳得多。'},
+ {key:'weakbase',name:'底牌待刷新',when:r=>{const k=Object.keys(r.selfScores).sort((a,b)=>r.selfScores[a]-r.selfScores[b])[0];return ['education','family'].includes(k)&&r.selfScores[k]<.45;},
+  headline:'别的牌都还行，学历和家庭这两张偏薄。',
+  body:'这两样确实不是今天想改就能改的，可模型不管这些，该扣还是扣。好消息是权重没有颜值金钱那么狠，还留着翻身空间。',
+  move:'拿看得见的东西盖住出身标签：证书、项目、收入。纠结原生家庭没用。'},
+ {key:'steady',name:'稳中蓄力型',when:()=>true,
+  headline:'你不是不行，是还没到爆发那天。',
+  body:'各项都在中游，没有致命短板，也没有一击必杀的长板。这种人最常出现在"突然就起来了"的名单里，因为一直在悄悄攒。',
+  move:'别换赛道了。挑一件能复利的事做满一年，数字自己会往上走。'}
+];
+const pickStory=r=>STORY_TEMPLATES.find(t=>t.when(r))||STORY_TEMPLATES[STORY_TEMPLATES.length-1];
+
+const state={
+  idx:0,
+  answers:loadJSON(ANS_KEY,{}),
+  result:null
+};
+function loadJSON(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400);}
+function fmtP(p){const x=Math.round(Number(p)*100)/100;return Number.isInteger(x)?String(x):x.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');}
+function updateLive(){
+  const valid=new Set(QUESTIONS.map(q=>String(q.id)));
+  const answered=Object.keys(state.answers).filter(k=>valid.has(k)).length;
+  const r=computeResult(state.answers);
+  const p=Number.isFinite(r.probability)?r.probability:50;
+  document.getElementById('liveProb').textContent=fmtP(p)+'%';
+  document.getElementById('liveFill').style.width=p+'%';
+  document.getElementById('liveSnark').textContent=answered===0?'先答一题，我看看你什么水平。':tierOf(p).live;
+  document.getElementById('liveHint').innerHTML='已答 '+answered+' 题<br>继续答，结果更准';
+}
+
+function renderQ(){
+  const q=QUESTIONS[state.idx];
+  document.getElementById('qPart').textContent=q.part;
+  document.getElementById('qCount').textContent=(state.idx+1)+' / '+QUESTIONS.length;
+  document.getElementById('qProgress').style.width=((state.idx+1)/QUESTIONS.length*100)+'%';
+  const isBottom=q.id>=38;
+  document.getElementById('bottomBanner').classList.toggle('show',isBottom);
+  document.getElementById('qGroup').textContent=q.id===17?'颜值客观信号':((q.group||'灵魂拷问')+(isBottom?' · 最低容忍度':''));
+  document.getElementById('qTitle').textContent=q.title;
+  const box=document.getElementById('qOptions');box.innerHTML='';
+  q.options.forEach(o=>{
+    const b=document.createElement('button');b.className='opt'+(state.answers[q.id]===o.value?' selected':'');
+    b.innerHTML='<span class="dot"></span><span>'+escapeHtml(o.label)+'</span>';
+    b.onclick=()=>chooseOption(q.id,o.value);
+    box.appendChild(b);
+  });
+  document.getElementById('prevBtn').disabled=state.idx===0;
+  const tip=document.getElementById('tapTip');
+  if(tip){tip.textContent=state.idx===QUESTIONS.length-1?'最后一题，选完直接出报告':'选完自动进下一题，选错就点下面返回';}
+  updateLive();
+}
+// 点选项后先存答案、刷新概率，再自动进入下一题；最后一题直接出报告
+function chooseOption(id,value){
+  const q=QUESTIONS[state.idx];
+  if(!q||q.id!==id)return;
+  state.answers[id]=value;
+  localStorage.setItem(ANS_KEY,JSON.stringify(state.answers));
+  renderQ();
+  const last=state.idx>=QUESTIONS.length-1;
+  const tip=document.getElementById('tapTip');
+  if(tip)tip.textContent=last?'记下了，正在生成报告…':'记下了，下一题…';
+  clearTimeout(state._adv);
+  state._adv=setTimeout(()=>{
+    if(last){finishQuiz();return;}
+    state.idx++;renderQ();
+  },last?600:280);
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+async function finishQuiz(){
+  go('calc');
+  const r=computeResult(state.answers);state.result=r;
+  await new Promise(res=>setTimeout(res,1400));
+  renderReport();go('report');
+}
+// 每个维度 6 条（前 3 条给短板、后 3 条给长板），另有 5 组底线专属建议
+const TIPS={
+ looks:[
+  '磨皮不如磨体态。发型、肩颈、衣服版型，这三样一改，照片立刻不像同一个人。',
+  '别再拿「内在更重要」挡枪。形象是唯一一个月就见效的加分项，也是最便宜的。',
+  '把出场的地方换一换。颜值在出租屋和工位上不值钱，在能被看见的场合才值钱。',
+  '这张脸已经是顶配了，别再拿去换点赞。换资源、换机会、换那扇本来不对你开的门。',
+  '别让好看只是好看。会穿、会说话、会挑场合，三样加起来才叫杀伤力。',
+  '颜值会跌，状态能守。作息、体脂、皮肤，按资产管理。'
+ ],
+ money:[
+  '先把高息负债清了，再把活钱垫到能撑半年。这一步做完，焦虑先少一半。',
+  '光靠一份工资涨不动。主动收入打底，再养一条能自己跑的第二曲线。',
+  '老老实实记一个月账。你会发现漏钱的地方比赚得少更致命。',
+  '钱到了别躺。换成稳定的圈子、能复利的事、睡得着觉的资产。',
+  '时间别再卖给出价最低的人。挑一件三年后还值钱的事做。',
+  '钱这张牌最怕遇到消耗型关系。恋爱可以谈，账户自己拿着。'
+ ],
+ education:[
+  '补学历不如补标签。能读研就读，能冲名校就别将就，牌子比多熬一年值钱。',
+  '学历的坑拿作品填：证书、项目、作品集，比解释当年为什么没考好有用一百倍。',
+  '别在出身上反复内耗。挑一个拿得出手的认证，三个月能补一块牌。',
+  '名校标签别藏着。该写简介的地方都写上，藏着就是浪费。',
+  '把学历换成圈层：校友、导师、同学，这张网比毕业证耐用。',
+  '别让一张纸替你说话。说到最后没词了，尴尬的是你。'
+ ],
+ family:[
+  '家里给不了就自己造。先把边界感拉起来，把被消耗改成不被拖累。',
+  '别等家里开窍。一个稳定的外部支持系统，比等十年快。',
+  '钱和情绪都要切割。家里的账本不该是你的人生 KPI。',
+  '家里能托举就接着。但成绩得写成你自己的，别让人只记得你爸妈。',
+  '人脉放着不动就是浪费。能搭的桥多走两步，走一次多一条路。',
+  '别把家庭当免死金牌。长期关系最后看的还是你能不能扛事。'
+ ],
+ health:[
+  '先睡够。熬夜换来的时间，迟早连本带利还回去。',
+  '精力管不好，时间管理全是假的。能扛多久，决定你能打多大。',
+  '一周动三次，每次半小时。别一上来就立重新做人的 flag，撑不过两周。',
+  '好身体是隐形杠杆。别人熬崩的时候你还能推一把，差距就是这么来的。',
+  '高压期更要守作息。赢下来的局，也得有体力去接。',
+  '体检报告当项目复盘看。指标比感觉诚实，早调一年省十年。'
+ ],
+ habits:[
+  '一次只戒一个。挑最容易的那个先动手，一个月后数字自己会动。',
+  '坏习惯不用上升到道德。它只是被人挑刺的口子，少一个算一个。',
+  '偶尔放纵不用管，持续拖垮必须掐。分不清这两件事，改十年也白改。',
+  '自律别只用在自己身上。把节奏带给身边人，杠杆会翻倍。',
+  '别靠意志力硬撑。把烟挪远、把外卖软件删了，改环境比改人省劲。',
+  '稳比猛重要。能连续做一年的普通习惯，赢过三天的极限操作。'
+ ],
+ capability:[
+  '挑最弱那项开刀：执行力、圈子、信誉。三十天内做出看得见的变化。',
+  '别只盘牌。会打牌的人才赢，社交破圈加稳定交付，缺一个都不行。',
+  '把「我打算」换成「我交了」。一次按时兑现，胜过十次漂亮承诺。',
+  '执行力够硬就去打更难的局。在舒适区反复证明自己，最浪费。',
+  '圈子不是加好友，是能被想起。定期输出点东西，比攒名片有用。',
+  '信誉是最慢也最狠的复利。别为了一次方便把它折进去。'
+ ],
+ basics:[
+  '选对战场，同一副牌能多打两成。但战场不是命，别把它当判决书。',
+  '短板补不动就别补。用一项绝对优势去碾压，比全面及格快。',
+  '换不了城市就换信息源。在本地也能接触到上一级的玩法。',
+  '基础盘稳就别乱换赛道。你最大的优势是消耗低，熬得住。',
+  '别拿「来不及了」当结论。起跑线影响前三年，不影响整场。',
+  '攒能带走的东西：技能、作品、口碑。换个战场照样能用。'
+ ],
+ tolLooks:[
+  '这条线可以留，但只留一条。顺眼是门槛，「像谁」不是。',
+  '门槛卡太死，池子会小到没有样本。松半档，人多一倍。',
+  '把注意力从脸挪到相处感。长期关系里，后者撑得久得多。'
+ ],
+ tolMoney:[
+  '金钱底线只卡「不拖累」，别卡具体数字。前者看人，后者看行情。',
+  '把「必须有房有车」换成「现金流稳、不制造风险」。筛出来的人反而更好。',
+  '别把对方的资产当自己的安全垫。一起扛事的能力，比存量数字值钱。'
+ ],
+ tolEduFamily:[
+  '学历和家庭最容易叠成天花板。放一条，匹配效率立刻不一样。',
+  '家庭不等于这个人。把原生家庭从否决项降成观察项。',
+  '真在意认知同频，就聊具体怎么解决问题。查毕业证查不出这个。'
+ ],
+ bigFlaws:[
+  '宽松是优势，但留一条关于尊重和忠诚的。这一条够筛掉绝大多数坑。',
+  '能接受过去，不代表接受现在还在继续。这两件事必须分开。',
+  '把「可谅解」写成具体条件。一句「看情况」，最后坑的是你自己。'
+ ],
+ tolOther:[
+  '十几条小底线叠一起，比一条硬底线更劝退。留三条真正不能让的就够。',
+  '生活习惯大多能磨合。把它从一票否决挪到慢慢调。',
+  '把「完全对齐」换成「愿意商量」。分歧没你想的那么可怕。'
+ ]
+};
+const TOL_TIP_KEY={looks:'tolLooks',money:'tolMoney',eduFamily:'tolEduFamily',bigFlaws:'bigFlaws',other:'tolOther'};
+const TIP_FALLBACK=['money','capability','health','habits','looks','education','family','basics'];
+function pickTip(k,score,used,seed){
+  const pool=TIPS[k];if(!pool||!pool.length)return null;
+  const half=Math.ceil(pool.length/2);
+  const seg=score<.5?pool.slice(0,half):pool.slice(half);
+  const start=(seed+k.length)%seg.length;
+  for(let i=0;i<seg.length;i++){const s=seg[(start+i)%seg.length];if(!used.has(s)){used.add(s);return s;}}
+  for(const s of pool){if(!used.has(s)){used.add(s);return s;}}
+  return null;
+}
+function renderReport(){
+  const r=state.result,p=r.probability,t=tierOf(p);
+  const maxSelf=Object.keys(r.selfScores).sort((a,b)=>r.selfScores[b]-r.selfScores[a]);
+  const minSelf=maxSelf[maxSelf.length-1];
+  const maxTol=Object.keys(r.tolScores).sort((a,b)=>r.tolScores[b]-r.tolScores[a]);
+  const minTol=maxTol[maxTol.length-1];
+  const deg=Math.round(p/100*360);
+  const story=pickStory(r);
+  const storyHtml=`<div class="story-card"><div class="story-kicker">为你定制的剧本 · ${story.name}</div><div class="story-headline">${story.headline}</div><div class="story-body">${story.body}</div><div class="story-move"><b>下一步</b>${story.move}</div></div>`;
+  const lookSelf=state.answers[11],lookTol=state.answers[47];
+  const eduSelf=state.answers[12],eduTol=state.answers[48];
+  const tipSeed=Math.round(r.probability*17)+Object.values(state.answers).reduce((a,v)=>a+Number(v||0)*7,0);
+  const tipUsed=new Set(),tips=[];
+  const pushTip=s=>{if(s&&tips.length<3&&!tips.includes(s))tips.push(s);};
+  pushTip(pickTip(minSelf,r.selfScores[minSelf],tipUsed,tipSeed));
+  pushTip(pickTip(TOL_TIP_KEY[minTol],r.tolScores[minTol],tipUsed,tipSeed+minTol.length));
+  const fbOff=tipSeed%TIP_FALLBACK.length;
+  TIP_FALLBACK.slice(fbOff).concat(TIP_FALLBACK.slice(0,fbOff))
+    .forEach(k=>{if(tips.length<3)pushTip(pickTip(k,r.selfScores[k],tipUsed,tipSeed+k.length));});
+  const share='我刚测了「你到底能不能拿到大结果」，从 50% 起步，测出来 '+p+'%，'+t.name+'。'+t.tagline+' 你也来测测，看底牌能不能打赢你的底线👇';
+  const bars=Object.keys(r.selfScores).map(k=>barHtml(SELF_ICON[k]+' '+SELF_LABEL[k],r.selfScores[k])).join('');
+  const tolBars=Object.keys(r.tolScores).map(k=>barHtml(TOL_ICON[k]+' '+TOL_LABEL[k],r.tolScores[k])).join('');
+  document.getElementById('reportBody').innerHTML=`
+    <div>
+      <div class="result-top">
+        <div class="small">你的大结果概率</div>
+        <div class="ring" style="background:conic-gradient(var(--red) 0deg,var(--gold) ${deg}deg,#f3ece7 ${deg}deg)">
+          <div class="inner"><div class="num">${fmtP(p)}</div><div class="pct">%</div><div class="lab">BIG RESULT CHANCE</div></div>
+        </div>
+        <div class="tier">${t.name}</div>
+        <div class="tagline">${t.tagline}</div>
+        <div class="roast">🔥 ${t.live}</div>
+      </div>
+      ${storyHtml}
+      <div class="section-title">你的底牌雷达</div>
+      <div class="card">${bars}</div>
+      <div class="section-title">对方底线 · 最低容忍度（不是许愿）</div>
+      <div class="card">${tolBars}</div>
+      <div class="section-title">逐项对账 · 说人话版</div>
+      <div class="insight">颜值你自己打 <b>${lookSelf==null?'未答':lookSelf+'/6'}</b>，要求对方至少 <b>${lookTol==null?'未答':lookTol+'/6'}</b>。${lookSelf>=lookTol?'这条件配这要求，站得住。':'要求跑在自己牌面前面，这条线一直在偷偷扣分。'}</div>
+      <div class="insight">学历你 <b>${eduSelf==null?'未答':eduSelf+'/13'}</b>，对方最低 <b>${eduTol==null?'未答':eduTol+'/13'}</b>。${r.selfScores.education>=r.tolScores.eduFamily?'学历这块没拖后腿，账算得过来。':'你的学历线跑得比自己快，匹配率就是这么被拉下来的。'}</div>
+      <div class="insight">开头两题定的目标，直接把概率拉了 <b>${r.goalPP>=0?'+':''}${r.goalPP.toFixed(1)} 个百分点</b>。想得越大，系统下手越狠，它不管你委不委屈。</div>
+      <div class="insight">那笔异性转账被当成颜值硬指标，给你加了 <b>+${r.giftPP.toFixed(1)} 个百分点</b>（封顶 2）。嘴上可以谦虚，转账记录不陪你演。</div>
+      <div class="insight">车子配置 <b>+${r.carPP.toFixed(1)} 个百分点</b>（封顶 2）。定不了大局，但确实是白捡的。</div>
+      <div class="insight">对方年龄底线你填的是${(()=>{const o=QUESTIONS.find(q=>q.id===39).options.find(x=>x.value===Number(state.answers[39]));return o?'<b>'+escapeHtml(o.label)+'</b>':'<b>没答</b>';})()}，${r.ageTolPP>0?'这份不挑，直接换 <b>+'+r.ageTolPP+' 个百分点</b>。':'卡得挺紧，年龄这题一分没给。'}</div>
+      <div class="insight">雷点题你放行了 <b>${r.redFlagPP/5} / 5 道</b>，值 <b>+${r.redFlagPP} 个百分点</b>。${r.redFlagPP===25?'五道全放行，系统看你的眼神都变了。':'每放行一道，池子就大一圈。'}</div>
+      <div class="insight">对方身材底线：${(()=>{const o=QUESTIONS.find(q=>q.id===76).options.find(x=>x.value===Number(state.answers[76]));return o?'<b>'+escapeHtml(o.label)+'</b>':'<b>没答</b>';})()}。${r.bodyPP>=5?'良子类型都照单全收，白送你 <b>+5 个百分点</b>，这份不挑是真的稀罕。':r.bodyPP>0?'这条线够松，<b>+'+r.bodyPP+' 个百分点</b>。':state.answers[76]===undefined?'没答就不给分，系统按最挑的算。':'身材卡得死，这一项零分。'}</div>
+      <div class="insight">对方恋爱次数上限：${(()=>{const o=QUESTIONS.find(q=>q.id===42).options.find(x=>x.value===Number(state.answers[42]));return o?'<b>'+escapeHtml(o.label)+'</b>':'<b>没答</b>';})()}。这条线画在哪，基本能看出你怕的是什么。</div>
+      <div class="insight">最能打的一张是 <b>${SELF_LABEL[maxSelf[0]]}</b>，最该补的是 <b>${SELF_LABEL[minSelf]}</b>。${r.gap>=0?'底牌压得住底线，你属于有资格挑人的那一档。':'底线跑在底牌前面。先升级自己，再挑人。'}</div>
+      <div class="section-title">开挂建议 · 今天就能动手</div>
+
+      <div class="tips">${tips.map(x=>'<div class="tip-item">'+x+'</div>').join('')}</div>
+      <div class="section-title">一键复制去小红书</div>
+      <div class="share"><textarea id="shareText" readonly>${escapeHtml(share)}</textarea><button id="copyBtn">复制分享文案</button></div>
+      <div class="report-foot"><button class="again" id="againBtn">重新测一次</button></div>
+      <div class="footnote">本测试仅供娱乐与自我复盘，不构成任何人生预测或投资建议。</div>
+    </div>`;
+  document.getElementById('copyBtn').onclick=()=>{const txt=document.getElementById('shareText');txt.select();try{document.execCommand('copy');toast('文案已复制，去发布吧！')}catch(e){toast('请长按文本框手动复制')}};
+  document.getElementById('againBtn').onclick=()=>{clearTimeout(state._adv);state.idx=0;state.answers={};localStorage.setItem(ANS_KEY,'{}');state.result=null;renderQ();go('quiz');};
+}
+function barHtml(label,v){return '<div class="bar"><div class="l"><span>'+label+'</span><b>'+Math.round(v*100)+'</b></div><div class="track"><i style="width:'+Math.round(v*100)+'%"></i></div></div>';}
+function initGate(){
+  const pins=Array.prototype.slice.call(document.querySelectorAll('.pin'));
+  const row=document.getElementById('pinRow'), err=document.getElementById('pinErr');
+  const submit=()=>{
+    const v=pins.map(x=>x.value.replace(/\D/g,'')).join('');
+    if(v===GATE_CODE){localStorage.setItem(GATE_KEY,'1');err.classList.remove('show');go('landing');return;}
+    err.classList.add('show');
+    row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake');
+    pins.forEach(x=>{x.value='';x.classList.remove('filled')});
+    pins[0].focus();
+  };
+  pins.forEach((p,i)=>{
+    p.addEventListener('input',()=>{
+      const d=p.value.replace(/\D/g,'').slice(-1);p.value=d;
+      p.classList.toggle('filled',!!d);err.classList.remove('show');
+      if(d&&i<3)pins[i+1].focus();
+      if(pins.every(x=>x.value))setTimeout(submit,120);
+    });
+    p.addEventListener('keydown',e=>{
+      if(e.key==='Backspace'&&!p.value&&i>0){e.preventDefault();pins[i-1].value='';pins[i-1].classList.remove('filled');pins[i-1].focus();}
+      if(e.key==='Enter')submit();
+    });
+    p.addEventListener('paste',e=>{
+      const txt=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'').slice(0,4);
+      if(!txt)return;e.preventDefault();
+      pins.forEach(x=>{x.value='';x.classList.remove('filled')});
+      txt.split('').forEach((c,j)=>{pins[j].value=c;pins[j].classList.add('filled')});
+      if(txt.length===4)setTimeout(submit,120);else if(pins[txt.length])pins[txt.length].focus();
+    });
+  });
+  document.getElementById('gateBtn').onclick=submit;
+  if(localStorage.getItem(GATE_KEY)==='1')go('landing');
+  else setTimeout(()=>pins[0].focus(),350);
+}
+function bind(){
+  document.getElementById('startBtn').onclick=()=>{clearTimeout(state._adv);state.idx=0;renderQ();go('quiz');};
+  document.getElementById('prevBtn').onclick=()=>{clearTimeout(state._adv);if(state.idx>0){state.idx--;renderQ();}};
+}
+function init(){
+  bind();
+  initGate();
+}
+init();
+</script>
+
+
+</body></html>
